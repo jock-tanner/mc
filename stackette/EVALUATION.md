@@ -71,8 +71,9 @@ and the objects for the console saver are in the total and would be dropped.
 - Its mcedit has **no syntax highlighting** (no `syntax` code in `edit/`).
 - It has **no diff viewer**: only the menu entries of `lib/mc.menu` that call
   the external `diff`/`cmp` and show the output.
-- **Hex view** is built in; **hex editing** is behind `HEX_EDIT`, which the
-  sources have but nothing in configure defines.
+- **Hex view and hex editing** are both there: `HEX_EDIT` is defined in
+  `src/view.h` (a "trial" since 3.5.10), and the 17.7 KB of text of `view.o` already
+  includes it.
 
 If these matter, 4.5.x has syntax highlighting; it is 4.6 MB of source against
 1.0 MB, and glib-free, but it would be tighter in every number above.
