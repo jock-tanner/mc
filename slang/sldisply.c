@@ -82,7 +82,11 @@ static int is_xterm;
  * the highbit is set, we interpret that as a blink character.  This is 
  * exploited by DOSemu.
  */
+#ifdef MC_STACKETTE
+#define JMAX_COLORS 64
+#else
 #define JMAX_COLORS 256
+#endif
 #define JNORMAL_COLOR 0
 
 typedef struct 
@@ -178,7 +182,11 @@ static int Cursor_Set;		       /* 1 if cursor position known, 0
 					*/
 
 
+#ifdef MC_STACKETTE
+#define MAX_OUTPUT_BUFFER_SIZE 1024
+#else
 #define MAX_OUTPUT_BUFFER_SIZE 4096
+#endif
 
 static unsigned char Output_Buffer[MAX_OUTPUT_BUFFER_SIZE];
 static unsigned char *Output_Bufferp = Output_Buffer;
@@ -644,7 +652,7 @@ void SLtt_set_mono (int obj, char *what, SLtt_Char_Type mask)
 
 
 
-static unsigned char FgBg_Stats[JMAX_COLORS];
+static unsigned char FgBg_Stats[128];
 
 void SLtt_set_color_object (int obj, SLtt_Char_Type attr)
 {
@@ -1198,7 +1206,7 @@ EXTERN int tgetent(char *, char *);
 EXTERN int tgetnum(char *);
 EXTERN int tgetflag(char *);
 static char Tstr_Buf[1024];
-static char Tbuf[4096];
+static char Tbuf[2048];
 #define TGETNUM tgetnum
 #define TGETFLAG tgetflag
 #endif

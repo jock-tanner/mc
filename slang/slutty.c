@@ -218,6 +218,10 @@ int SLsys_input_pending(int tsecs)
    struct timeval wait;
    long usecs, secs;
    int ret;
+#ifdef MC_STACKETTE
+   extern int mc_inpending (int, int);
+   return mc_inpending (SLang_TT_Read_FD, tsecs);
+#endif
 
    secs = tsecs / 10;
    usecs = (tsecs % 10) * 100000;
@@ -231,6 +235,11 @@ int SLsys_input_pending(int tsecs)
 }
 
 
+#ifdef MC_STACKETTE
+extern int mc_getbyte (int, unsigned char *);
+#else
+#define mc_getbyte(f,c) read(f,(char *)(c),1)
+#endif
 unsigned int SLsys_getkey (void)
 {
    int count = 10;		       /* number of times to retry if read fails */
@@ -239,7 +248,7 @@ unsigned int SLsys_getkey (void)
    while ((SLKeyBoard_Quit == 0)
 	  && !SLsys_input_pending(100));
    
-   while (count-- && !SLKeyBoard_Quit && (read(SLang_TT_Read_FD, (char *) &c, 1) < 0)) sleep(1);
+   while (count-- && !SLKeyBoard_Quit && (mc_getbyte(SLang_TT_Read_FD, &c) < 0)) sleep(1);
    
    if (count <= 0)
      {

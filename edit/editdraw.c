@@ -219,7 +219,7 @@ void edit_set_cursor_color (unsigned long c)
     edit_cursor_color = c;
 }
 
-void xprint_to_widget (Window win, long row, int start_col, float start_col_real, long end_col, unsigned short line[])
+void xprint_to_widget (Window win, long row, int start_col, long start_col_real, long end_col, unsigned short line[])
 {
     static unsigned short cache[CACHE_WIDTH][CACHE_HEIGHT];
     static Window last = 0;
@@ -325,9 +325,9 @@ static void set_color (int font)
 
 #define edit_move(x,y) widget_move(edit, y, x);
 
-static void print_to_widget (WEdit * edit, long row, int start_col, float start_col_real, long end_col, unsigned short line[])
+static void print_to_widget (WEdit * edit, long row, int start_col, long start_col_real, long end_col, unsigned short line[])
 {
-    int x = (float) start_col_real + EDIT_TEXT_HORIZONTAL_OFFSET;
+    int x = (long) start_col_real + EDIT_TEXT_HORIZONTAL_OFFSET;
     int x1 = start_col + EDIT_TEXT_HORIZONTAL_OFFSET;
     int y = row + EDIT_TEXT_VERTICAL_OFFSET;
 

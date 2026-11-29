@@ -106,7 +106,10 @@
 #undef STAT_STATVFS
 
 /* Does your system provide the umode_t typedef? */
+#ifndef MC_UMODE_T
+#define MC_UMODE_T
 typedef unsigned short umode_t;
+#endif
 
 /* Does the file command accepts the -L option */
 #undef FILE_L
@@ -398,3 +401,4 @@ typedef unsigned short umode_t;
 
 #define LIBDIR "/usr/lib/mc"
 #include "inc/mcport.h"
+#define MC_STACKETTE 1

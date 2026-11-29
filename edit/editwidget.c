@@ -116,8 +116,8 @@ void update_scroll_bar (WEdit * e)
     if (i > e->num_widget_lines)
 	i = e->num_widget_lines;
     if (e->total_lines) {
-	x1 = (double) 65535.0 *e->start_line / (e->total_lines + 1);
-	x2 = (double) 65535.0 *i / (e->total_lines + 1);
+	x1 = (unsigned long) 65535 *e->start_line / (e->total_lines + 1);
+	x2 = (unsigned long) 65535 *i / (e->total_lines + 1);
     } else {
 	x1 = 0;
 	x2 = 65535;
@@ -284,7 +284,7 @@ void linkscrollbartoeditor (CWidget * w, CWidget * editor, XEvent * xevent, CEve
     if (w->firstline > 65535)
 	w->firstline = 65535;
     if (xevent->type == MotionNotify && whichscrbutton == 3) {
-	edit_move_display (e, (double) w->firstline * e->total_lines / 65535.0 + 1);
+	edit_move_display (e, (unsigned long) w->firstline * e->total_lines / 65535 + 1);
 	redrawtext = 1;
     } else if (xevent->type == ButtonPress && (cwevent->button == Button1 || cwevent->button == Button2)) {
 	switch (whichscrbutton) {
@@ -307,14 +307,14 @@ void linkscrollbartoeditor (CWidget * w, CWidget * editor, XEvent * xevent, CEve
 	}
     }
     if (e->total_lines)
-	w->firstline = (double) 65535.0 *e->start_line / (e->total_lines + 1);
+	w->firstline = (unsigned long) 65535 *e->start_line / (e->total_lines + 1);
     else
 	w->firstline = 0;
     i = e->total_lines - e->start_line + 1;
     if (i > e->num_widget_lines)
 	i = e->num_widget_lines;
     if (e->total_lines)
-	w->numlines = (double) 65535.0 *i / (e->total_lines + 1);
+	w->numlines = (unsigned long) 65535 *i / (e->total_lines + 1);
     else
 	w->numlines = 65535;
     if (redrawtext) {

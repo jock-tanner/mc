@@ -474,7 +474,7 @@ void *do_xmalloc (int size)
     void *m = malloc (size);
 
     if (!m){
-	fprintf (stderr, "memory exhausted\n");
+	fprintf (stderr, "memory exhausted (%d)\n", size);
 	exit (1);
     }
     return m;
@@ -1124,7 +1124,11 @@ int my_ftruncate (int fd, long size)
     lk.l_start = size;
     lk.l_len = 0;
     
+#ifdef F_FREESP
     return fcntl (fd, F_FREESP, &lk);
+#else
+    return -1;			/* no way to truncate in place here */
+#endif
 #endif
 }
 

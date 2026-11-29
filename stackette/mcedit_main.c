@@ -1,0 +1,61 @@
+/* mcedit_main.c: a standalone mcedit: main() and the globals of main.c that
+   the editor, the dialogs and the key code still refer to */
+#include <config.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <signal.h>
+#include "global.h"
+#include "tty.h"
+#include "win.h"
+#include "color.h"
+#include "dlg.h"
+#include "key.h"
+#include "util.h"
+#include "main.h"
+#include "../edit/edit.h"
+#include "myslang.h"
+
+char *home_dir, *shell;
+char *command_line_colors = "";
+char *term_color_string = "", *setup_color_string = "";
+int winch_flag;
+int we_are_background, slow_terminal, drop_menus, fast_refresh, is_right;
+int xmouse_flag, alternate_plus_minus, full_eight_bits, xterm_flag;
+int eight_bit_clean, force_colors, show_all_if_ambiguous;
+int midnight_colors [4];
+Dlg_head *midnight_dlg;
+void *current_panel;
+
+void change_screen_size (void) { winch_flag = 0; }
+void suspend_cmd (void) { }
+void load_key_defs (void) { }
+void clr_scr (void) { SLsmg_cls (); SLsmg_refresh (); }
+void interactive_display (char *filename, char *node) { }
+
+int main (int argc, char *argv [])
+{
+    char *file = argc > 1 ? argv [1] : "";
+
+    home_dir = getenv ("HOME");
+    if (!home_dir)
+	home_dir = "/";
+    shell = "/bin/sh";
+    init_key ();
+    slang_init ();
+    initscr ();
+    init_uid_gid_cache ();
+    do_enter_ca_mode ();
+    init_colors ();
+    keypad (stdscr, TRUE);
+    nodelay (stdscr, FALSE);
+    midnight_colors [1] = REVERSE_COLOR;
+    midnight_colors [2] = INPUT_COLOR;
+    midnight_colors [3] = NORMAL_COLOR;
+    edit (file);
+    clr_scr ();
+    reset_shell_mode ();
+    mc_noraw_mode ();
+    keypad (stdscr, FALSE);
+    return 0;
+}

@@ -134,16 +134,32 @@
 #define MAX_MACRO_LENGTH 256
 
 /*there are a maximum of ... */
+#ifdef MC_STACKETTE
+#define MAXBUFF 128
+#else
 #define MAXBUFF 1024
+#endif
 /*... edit buffers, each of which is ... */
+#ifdef MC_STACKETTE
+#define EDIT_BUF_SIZE 2048
+#else
 #define EDIT_BUF_SIZE 16384
+#endif
 /* ...bytes in size. */
 
 /*x / EDIT_BUF_SIZE equals x >> ... */
+#ifdef MC_STACKETTE
+#define S_EDIT_BUF_SIZE 11
+#else
 #define S_EDIT_BUF_SIZE 14
+#endif
 
 /* x % EDIT_BUF_SIZE is equal to x && ... */
+#ifdef MC_STACKETTE
+#define M_EDIT_BUF_SIZE 2047
+#else
 #define M_EDIT_BUF_SIZE 16383
+#endif
 
 #define SIZE_LIMIT (EDIT_BUF_SIZE * (MAXBUFF - 2))
 /* Note a 16k stack is 64k of data and enough to hold (usually) around 10
@@ -255,7 +271,7 @@ int eh_editor (CWidget * w, XEvent * xevent, CEvent * cwevent);
 void edit_draw_menus (Window parent, int x, int y);
 void edit_run_make (void);
 void edit_change_directory (void);
-void xprint_to_widget (Window win, long row, int start_col, float start_col_real, long end_col, unsigned short line[]);
+void xprint_to_widget (Window win, long row, int start_col, long start_col_real, long end_col, unsigned short line[]);
 int edit_man_page_cmd (WEdit * edit);
 void edit_search_replace_dialog (Window parent, int x, int y, char **search_text, char **replace_text, char **arg_order, char *heading, int option);
 void edit_search_dialog (WEdit * edit, char **search_text);
@@ -282,7 +298,7 @@ int edit_get_byte (WEdit * edit, long byte_index);
 int load_edit_file (WEdit * edit, const char *filename, const char *text);
 int edit_count_lines (WEdit * edit, long current, int upto);
 long edit_move_forward (WEdit * edit, long current, int lines, long upto);
-float edit_move_forward3 (WEdit * edit, long current, int cols, long upto);
+long edit_move_forward3 (WEdit * edit, long current, int cols, long upto);
 long edit_move_backward (WEdit * edit, long current, int lines);
 int edit_translate_key (WEdit * edit, unsigned int x_keycode, long x_key, int x_state, int *cmd, int *ch);
 void edit_scroll_screen_over_cursor (WEdit * edit);

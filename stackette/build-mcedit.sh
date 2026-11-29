@@ -1,0 +1,47 @@
+#!/bin/sh
+# Builds mcedit for Stackette on the host with overlays:
+#   ACKDIR=.../staging MINIX=.../minix OUT=lib-dir sh stackette/build-mcedit.sh /tmp/mcedit.w
+# the work directory gets the sources as .s (o/ for the root files), p/ the
+# prepared files and the program mcedit.
+set -e
+H=$(cd "$(dirname "$0")/.." && pwd)
+W=${1:-/tmp/mcedit.w}
+: "${ACKDIR:?}" "${MINIX:?}"
+OUT=${OUT:-$MINIX/../mxR/lib}
+T=$MINIX/tools-stackette
+PLAT=$ACKDIR/share/ack/stackette
+ACK=$ACKDIR/bin/ack
+export ACKDIR
+rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
+CC="$ACK -mstackette -O -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
+# printf and scanf without floating point
+for f in doprnt doscan; do
+	$ACK -mstackette -O -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
+done
+SRC="edit/edit edit/editcmd edit/editdraw edit/editmenu edit/editwidget src/widget src/dlg src/dialog src/wtools
+src/menu src/key src/color src/util src/utilunix src/profile src/win src/complete src/background src/fsusage
+src/mountlist slang/sldisply slang/slerr slang/slgetkey src/slint slang/slsmg slang/sltermin slang/sltoken
+slang/slutty src/terms stackette/shim stackette/mcedit_main"
+ROOT="slang/slmemcpy slang/slmemset"
+for f in $SRC $ROOT; do
+	b=$(basename $f)
+	d=
+	case $f in edit/*) d=-DMIDNIGHT;; stackette/mcedit_main) d=-DMIDNIGHT;; esac
+	$CC $d -c.s -o s/$b.s $H/$f.c 2>$b.err || { echo "FAIL $f"; head -3 $b.err; exit 1; }
+done
+$CC -DREGEX_MALLOC -c.s -o s/regex.s $H/src/regex.c 2>/dev/null
+for b in $(for f in $ROOT; do basename $f; done) mcedit_main shim; do
+	$ACK -mstackette -c.o -o o/$b.o s/$b.s
+done
+FILES=$(for f in $SRC; do b=$(basename $f); case $b in mcedit_main|shim) ;; *) echo s/$b.s;; esac; done)
+OVG=$(python3 $T/ovlpack.py -A $ACKDIR $FILES s/regex.s)
+python3 $T/ovlprep.py -o p -t p/ovl_thunks.s $OVG
+n=$(echo "$OVG" | tr -cd + | wc -c); n=$((n + 1))
+objs=
+for f in p/*.s; do $ACK -mstackette -c.o -o o/$(basename $f .s).o $f; done
+ovlopt=
+i=0
+while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((5 + i)):2 -b$((5 + i)):0xc000"; i=$((i + 1)); done
+$ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:0 -o mcedit.out $OUT/crtso.o o/*.o \
+	nf/doprnt.o nf/doscan.o $OUT/libsys.a $OUT/libc.a $OUT/libm.a $PLAT/libfp.a $PLAT/libem.a $PLAT/libend.a
+python3 $T/ack2minix.py mcedit.out -o mcedit --stack 0x1000 --heap 0x4800

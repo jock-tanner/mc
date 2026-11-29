@@ -809,7 +809,7 @@ long edit_move_backward (WEdit * edit, long current, int lines)
 
 /* If cols is zero this returns the count of columns from current to upto. */
 /* If upto is zero returns index of cols across from current. */
-float edit_move_forward3 (WEdit * edit, long current, int cols, long upto)
+long edit_move_forward3 (WEdit * edit, long current, int cols, long upto)
 {
     long p, q;
     int col = 0;
@@ -847,7 +847,7 @@ float edit_move_forward3 (WEdit * edit, long current, int cols, long upto)
 		return p;
 	}
     }
-    return (float) col;
+    return (long) col;
 }
 
 
