@@ -1,0 +1,1308 @@
+# Makefile
+# Written by Dan Nicolaescu 
+# 970423 hacked by Juan f. Grigera 
+# 970525 hacked again by jfg to add internal editor
+#
+# This is the Makefile for Midnight Commander under Win32.
+#
+# Supported Compilers:
+#   
+#	makefile.vc4:	Microsoft Visual C++ 4.x
+#	...
+
+!IF "$(DEBUG)" == ""
+DEBUG=1
+!MESSAGE No configuration specified.  Defaulting to Debug.
+!ENDIF 
+
+!IF "$(OS)" == "Windows_NT"
+NULL=
+!ELSE 
+NULL=nul
+!ENDIF 
+
+# ---- Directories
+MC_NT_DIR=.
+MC_SRC_DIR=../src
+MC_INCLUDE_DIR=.
+VFS_DIR=../vfs
+MCEDIT_SRC_DIR=../edit
+MCEDIT_OBJS_DIR=$(MC_EDIT_SRC_DIR)/$(OBJS_DIR)
+MCEDIT_LIB=$(MC_EDIT_OBJS_DIR)/libedit.lib
+SLANG_SRC_DIR=../../slang/src
+SLANG_OBJS_DIR=$(SLANG_SRC_DIR)/$(OBJS_DIR)
+SLANG_LIB=$(SLANG_OBJS_DIR)/slang.lib
+
+!if  "$(DEBUG)" == "0"
+OBJS_DIR=release
+!else
+OBJS_DIR=debug
+!endif
+
+# ---- Compiler specific defines
+!include "makefile.vc4"
+
+# --- Midnight Defines
+MC_DEFINES=$(SPECIFIC_DEFINES) -DLIBDIR=\"C:\\MC\\\" -D_OS_NT -DOS2_NT -DWIN32 -D_CONSOLE  -DHAVE_CONFIG_H -Dpc_system -DUSE_INTRNAL_EDIT
+MC_INCLUDES=-I$(MC_SRC_DIR) -I$(MC_NT_DIR)
+SLANG_DEFINES=$(SPECIFIC_DEFINES) -DWIN32 -DWIN32_LEAN_AND_MEAN -D_WINDOWS -Dpc_system -Dpc -D_OS_NT -D__WIN32__ -D__STDC__ -DHAVE_STDLIB_H -DFLOAT_TYPE -DMSWINDOWS -DHAVE_MEMCPY -DHAVE_MEMSET
+SLANG_INCLUDES=-I$(MC_NT_DIR) -I$(SLANG_SRC_DIR)
+MCEDIT_DEFINES=$(SPECIFIC_DEFINES) -DLIBDIR=\"C:\\MC\\\" -D_OS_NT -DWIN32 -D_CONSOLE  -DHAVE_CONFIG_H -DMIDNIGHT
+MCEDIT_INCLUDES=-I$(MC_SRC_DIR) -I$(MC_NT_DIR) -I$(MC_SRC_DIR)/..
+
+CFLAGS=$(SPECIFIC_MC_CFLAGS) $(MC_INCLUDES) $(MC_DEFINES) -c
+LFLAGS=$(MC_LIBS) $(SLANG_LIB) $(MCEDIT_LIB) $(SPECIFIC_MC_LFLAGS)
+SLANG_CFLAGS=$(SPECIFIC_SLANG_CFLAGS) $(SLANG_INCLUDES) $(SLANG_DEFINES) -c
+SLANG_LINK_FLAGS=-nologo -out:"$(SLANG_OBJS_DIR)/slang.lib" 
+MCEDIT_CFLAGS=$(SPECIFIC_MCEDIT_CFLAGS) $(MCEDIT_INCLUDES) $(MCEDIT_DEFINES) -c
+MCEDIT_LINK_FLAGS=-nologo -out:"$(MCEDIT_OBJS_DIR)/libedit.lib" 
+RC_DEFINES=$(SPECIFIC_DEFINES)
+RSC_FLAGS=-l 0x409 -fo"$(OBJS_DIR)/mc.res" $(RC_DEFINES)
+
+
+
+
+all: object-dirs mc 
+object-dirs: $(OBJS_DIR) $(SLANG_OBJS_DIR) $(MCEDIT_OBJS_DIR)
+
+mc: $(OBJS_DIR)/mc.exe
+slang: $(SLANG_LIB)
+libedit: $(MCEDIT_LIB)
+
+clean: 
+	deltree -y $(OBJS_DIR)
+	deltree -y $(SLANG_OBJS_DIR)
+	deltree -y $(MCEDIT_OBJS_DIR)
+
+$(OBJS_DIR):
+    if not exist $@/$(NULL) mkdir $@
+
+$(SLANG_OBJS_DIR):
+    if not exist $@/$(NULL) mkdir $@
+
+$(MCEDIT_OBJS_DIR):
+    if not exist $@/$(NULL) mkdir $@
+
+.c{$(OBJS_DIR)}.obj:
+	$(CC) $(CFLAGS)  $<
+
+{$(MC_SRC_DIR)}.c{$(OBJS_DIR)}.obj:
+	$(CC) $(CFLAGS)  $<
+
+{$(SLANG_SRC_DIR)}.c{$(SLANG_OBJS_DIR)}.obj:
+   $(CC) $(SLANG_CFLAGS) -Fo$@ $<  
+
+{$(MCEDIT_SRC_DIR)}.c{$(MCEDIT_OBJS_DIR)}.obj:
+   $(CC) $(MCEDIT_CFLAGS) -Fo$@ $<  
+
+OBJS= 	$(EXTRA_MC_OBJS)\
+	$(OBJS_DIR)\util.WinNT.obj\
+	$(OBJS_DIR)\terms.obj \
+	$(OBJS_DIR)\user.obj \
+	$(OBJS_DIR)\utilnt.obj \
+	$(OBJS_DIR)\subshell.obj \
+	$(OBJS_DIR)\file.obj \
+	$(OBJS_DIR)\listmode.obj \
+	$(OBJS_DIR)\cmd.obj \
+	$(OBJS_DIR)\dirent.obj \
+	$(OBJS_DIR)\command.obj \
+	$(OBJS_DIR)\help.obj \
+	$(OBJS_DIR)\menu.obj \
+	$(OBJS_DIR)\view.obj \
+	$(OBJS_DIR)\dir.obj \
+	$(OBJS_DIR)\info.obj \
+	$(OBJS_DIR)\widget.obj \
+	$(OBJS_DIR)\cons.handler.nt.obj \
+	$(OBJS_DIR)\option.obj \
+	$(OBJS_DIR)\dlg.obj \
+	$(OBJS_DIR)\panelize.obj \
+	$(OBJS_DIR)\profile.obj \
+	$(OBJS_DIR)\util.obj \
+	$(OBJS_DIR)\dialog.obj \
+	$(OBJS_DIR)\ext.obj \
+	$(OBJS_DIR)\color.obj \
+	$(OBJS_DIR)\drive.nt.obj \
+	$(OBJS_DIR)\key.nt.obj \
+	$(OBJS_DIR)\layout.obj \
+	$(OBJS_DIR)\setup.obj \
+	$(OBJS_DIR)\regex.obj \
+	$(OBJS_DIR)\hotlist.obj \
+	$(OBJS_DIR)\slint.nt.obj \
+	$(OBJS_DIR)\tree.obj \
+	$(OBJS_DIR)\win.obj \
+	$(OBJS_DIR)\chmod.nt.obj \
+	$(OBJS_DIR)\complete.obj \
+	$(OBJS_DIR)\find.obj \
+	$(OBJS_DIR)\wtools.obj \
+	$(OBJS_DIR)\getopt.obj \
+	$(OBJS_DIR)\boxes.obj \
+	$(OBJS_DIR)\main.obj \
+	$(OBJS_DIR)\mouse.obj \
+	$(OBJS_DIR)\screen.obj
+
+MC_RES=$(OBJS_DIR)\mc.res 
+
+SLANG_OBJS= \
+	$(SLANG_OBJS_DIR)/slmatrix.obj \
+	$(SLANG_OBJS_DIR)/slstd.obj \
+	$(SLANG_OBJS_DIR)/slclass.obj \
+	$(SLANG_OBJS_DIR)/slregexp.obj \
+	$(SLANG_OBJS_DIR)/slw32tty.obj \
+	$(SLANG_OBJS_DIR)/slkeymap.obj \
+	$(SLANG_OBJS_DIR)/slmalloc.obj \
+	$(SLANG_OBJS_DIR)/slxstrng.obj \
+	$(SLANG_OBJS_DIR)/slerr.obj \
+	$(SLANG_OBJS_DIR)/slparse.obj \
+	$(SLANG_OBJS_DIR)/slmath.obj \
+	$(SLANG_OBJS_DIR)/slgetkey.obj \
+	$(SLANG_OBJS_DIR)/slwind.obj \
+	$(SLANG_OBJS_DIR)/slfile.obj \
+	$(SLANG_OBJS_DIR)/slmisc.obj \
+	$(SLANG_OBJS_DIR)/slsearch.obj \
+	$(SLANG_OBJS_DIR)/slsmg.obj \
+	$(SLANG_OBJS_DIR)/sltoken.obj \
+	$(SLANG_OBJS_DIR)/slarray.obj \
+	$(SLANG_OBJS_DIR)/sltypes.obj \
+	$(SLANG_OBJS_DIR)/slcmd.obj \
+	$(SLANG_OBJS_DIR)/sltermin.obj \
+	$(SLANG_OBJS_DIR)/slang.obj \
+	$(SLANG_OBJS_DIR)/slprepr.obj \
+	$(SLANG_OBJS_DIR)/slrline.obj \
+	$(SLANG_OBJS_DIR)/slvideo.obj
+
+SLANG_OBJS_DIS=\
+	$(SLANG_OBJS_DIR)/sldisply.obj \
+	$(SLANG_OBJS_DIR)/slw32tty.obj \
+	$(SLANG_OBJS_DIR)/slerr.obj \
+	$(SLANG_OBJS_DIR)/slsmg.obj \
+	$(SLANG_OBJS_DIR)/slgetkey.obj \
+	$(SLANG_OBJS_DIR)/slmemcpy.obj \
+	$(SLANG_OBJS_DIR)/slmemset.obj \
+	$(SLANG_OBJS_DIR)/sltermin.obj \
+	$(SLANG_OBJS_DIR)/sltoken.obj 
+
+MCEDIT_OBJS= \
+	$(MCEDIT_OBJS_DIR)/edit.obj\
+	$(MCEDIT_OBJS_DIR)/edit.obj\
+	$(MCEDIT_OBJS_DIR)/editcmd.obj\
+	$(MCEDIT_OBJS_DIR)/editdraw.obj\
+	$(MCEDIT_OBJS_DIR)/editmenu.obj\
+	$(MCEDIT_OBJS_DIR)/editwidget.obj\
+	$(MCEDIT_OBJS_DIR)/edit_key_translator.obj
+
+$(OBJS_DIR)/mc.exe : $(OBJS_DIR) $(SLANG_LIB) $(MC_EDIT_LIB) $(MC_RES) $(DEF_FILE) $(OBJS)
+    $(LINK)  $(LFLAGS) $(OBJS) 
+
+$(MC_NT_DIR)/mc.rc: $(MC_NT_DIR)/mc.ico	$(MC_NT_DIR)/config.h ../VERSION
+
+$(OBJS_DIR)/mc.res : $(MC_NT_DIR)/mc.rc   $(OBJS_DIR)
+	$(RSC) $(RSC_FLAGS)  $(MC_NT_DIR)/mc.rc
+
+$(OBJS_DIR)/Mc.bsc : $(OBJS_DIR) $(BSC32_SBRS)
+    $(BSC32)  $(BSC32_FLAGS) $(BSC32_SBRS)
+
+$(SLANG_LIB) : $(SLANG_OBJS_DIR)  $(SLANG_OBJS)
+    $(SLANG_LINK) $(SLANG_LINK_FLAGS) $(SLANG_OBJS)
+
+$(MCEDIT_LIB) : $(MCEDIT_OBJS_DIR)  $(MCEDIT_OBJS)
+    $(MCEDIT_LINK) $(MCEDIT_LINK_FLAGS) $(MCEDIT_OBJS)
+
+$(OBJS_DIR)/utilnt.obj: $(MC_NT_DIR)/config.h
+
+
+$(OBJS_DIR)/slint.nt.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/key.nt.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/getopt.obj:	$(MC_NT_DIR)/getopt.h
+
+$(OBJS_DIR)/drive.nt.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/dirent.obj: $(OBJS_DIR)
+
+$(OBJS_DIR)/cons.handler.nt.obj:\
+	$(MC_SRC_DIR)/cons.saver.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/chmod.nt.obj:\
+	$(MC_SRC_DIR)/achown.h\
+	$(MC_SRC_DIR)/chmod.h\
+	$(MC_SRC_DIR)/chown.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/wtools.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/complete.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/win.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/widget.obj:\
+	$(MC_SRC_DIR)/tty.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/complete.h\
+	$(MC_SRC_DIR)/key.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/fs.h
+
+$(OBJS_DIR)/view.obj:\
+	$(MC_SRC_DIR)/tty.h\
+	$(MC_SRC_DIR)/mem.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/help.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/regex.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(VFS_DIR)/vfs.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/view.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/menu.h
+
+$(OBJS_DIR)/util.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/fsusage.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/mountlist.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/regex.h\
+	$(MC_SRC_DIR)/user.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION\
+	$(MC_NT_DIR)/grp.h\
+	$(MC_NT_DIR)/pwd.h
+
+$(OBJS_DIR)/user.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/user.h\
+	$(MC_SRC_DIR)/view.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/tree.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/cmd.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/help.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/terms.obj:\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/setup.obj:\
+	$(VFS_DIR)/ftpfs.h\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/hotlist.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/panelize.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/view.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/screen.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/cmd.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/cons.saver.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/ext.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/mem.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/user.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/regex.obj:\
+	$(MC_SRC_DIR)/regex.h
+
+$(OBJS_DIR)/profile.obj:\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/panelize.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION\
+	$(MC_NT_DIR)/grp.h\
+	$(MC_NT_DIR)/pwd.h
+
+$(OBJS_DIR)/option.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/mouse.obj:\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/menu.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+
+$(OBJS_DIR)/main.obj:\
+	$(MC_SRC_DIR)/tty.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/user.h\
+	$(MC_SRC_DIR)/mem.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/option.h\
+	$(MC_SRC_DIR)/cons.saver.h\
+	$(MC_SRC_DIR)/subshell.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/boxes.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/cmd.h\
+	$(MC_SRC_DIR)/hotlist.h\
+	$(MC_SRC_DIR)/panelize.h\
+	$(MC_SRC_DIR)/learn.h\
+	$(MC_SRC_DIR)/listmode.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/command.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_SRC_DIR)/complete.h\
+	$(MC_SRC_DIR)/chmod.h\
+	$(MC_SRC_DIR)/chown.h\
+	$(VFS_DIR)/vfs.h\
+	$(VFS_DIR)/extfs.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_SRC_DIR)/dlg.h
+
+$(OBJS_DIR)/listmode.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/listmode.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION\
+	$(MC_NT_DIR)/grp.h\
+	$(MC_NT_DIR)/pwd.h
+
+$(OBJS_DIR)/layout.obj:\
+	$(MC_SRC_DIR)/tty.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/command.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/subshell.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/cons.saver.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/info.h\
+	$(MC_SRC_DIR)/view.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/fs.h
+
+$(OBJS_DIR)/info.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/info.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/hotlist.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/hotlist.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION\
+	$(MC_NT_DIR)/grp.h\
+	$(MC_NT_DIR)/pwd.h
+
+$(OBJS_DIR)/help.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/help.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/find.obj:\
+	$(MC_SRC_DIR)/tty.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(VFS_DIR)/vfs.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/menu.h
+
+$(OBJS_DIR)/file.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/regex.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/ext.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/ext.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/user.h\
+	$(MC_SRC_DIR)/view.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/dlg.obj:\
+	$(MC_SRC_DIR)/tty.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/help.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/main.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_SRC_DIR)/widget.h
+
+$(OBJS_DIR)/dir.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/dialog.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/complete.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/complete.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION\
+	$(MC_NT_DIR)/pwd.h
+
+$(OBJS_DIR)/command.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/command.h\
+	$(MC_SRC_DIR)/complete.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/subshell.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/user.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/color.obj:\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/cmd.obj:\
+	$(VFS_DIR)/vfs.h\
+	$(MC_NT_DIR)/sys/time.h\
+	$(MC_SRC_DIR)/boxes.h\
+	$(MC_SRC_DIR)/cmd.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/command.h\
+	$(MC_SRC_DIR)/cons.saver.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/ext.h\
+	$(MC_SRC_DIR)/file.h\
+	$(MC_SRC_DIR)/find.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/help.h\
+	$(MC_SRC_DIR)/hotlist.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/subshell.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/view.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/boxes.obj:\
+	$(MC_SRC_DIR)/boxes.h\
+	$(MC_SRC_DIR)/color.h\
+	$(MC_SRC_DIR)/command.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/layout.h\
+	$(MC_SRC_DIR)/mad.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/profile.h\
+	$(MC_SRC_DIR)/setup.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_SRC_DIR)/win.h\
+	$(MC_SRC_DIR)/wtools.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION
+
+$(OBJS_DIR)/util.WinNT.obj: $(OBJS_DIR)
+
+$(OBJS_DIR)/util.Win32.obj: $(OBJS_DIR)
+
+$(OBJS_DIR)/util.debug.obj: $(MC_NT_DIR)/config.h
+
+$(OBJS_DIR)/subshell.obj:\
+	$(MC_SRC_DIR)/cons.saver.h\
+	$(MC_SRC_DIR)/dialog.h\
+	$(MC_SRC_DIR)/dlg.h\
+	$(MC_SRC_DIR)/mouse.h\
+	$(MC_SRC_DIR)/util.h\
+	$(MC_SRC_DIR)/fs.h\
+	$(MC_NT_DIR)/dirent.h\
+	$(MC_NT_DIR)/sys/param.h\
+	$(MC_SRC_DIR)/global.h\
+	$(MC_SRC_DIR)/key.h\
+	$(MC_SRC_DIR)/main.h\
+	$(MC_SRC_DIR)/menu.h\
+	$(MC_SRC_DIR)/widget.h\
+	$(MC_SRC_DIR)/panel.h\
+	$(MC_SRC_DIR)/subshell.h\
+	$(MC_SRC_DIR)/tty.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slcurses.h\
+	$(MC_SRC_DIR)/myslang.h\
+	$(MC_NT_DIR)/config.h\
+	../VERSION\
+	$(MC_NT_DIR)/grp.h\
+	$(MC_NT_DIR)/sys/time.h
+
+# Name "slang - Win32 release"
+$(SLANG_OBJS_DIR)/slxstrng.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slwind.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slw32tty.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slvideo.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(MC_NT_DIR)/config.h
+
+$(SLANG_OBJS_DIR)/sltypes.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(SLANG_SRC_DIR)/slarray.h
+
+$(SLANG_OBJS_DIR)/sltoken.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/sltermin.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slstd.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(SLANG_SRC_DIR)/slarray.h
+
+$(SLANG_OBJS_DIR)/slsmg.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slsearch.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(MC_NT_DIR)/config.h
+
+$(SLANG_OBJS_DIR)/slrline.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slregexp.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(MC_NT_DIR)/config.h
+
+$(SLANG_OBJS_DIR)/slprepr.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(MC_NT_DIR)/config.h
+
+$(SLANG_OBJS_DIR)/slparse.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slmisc.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slmatrix.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(SLANG_SRC_DIR)/slarray.h
+
+$(SLANG_OBJS_DIR)/slmath.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slmalloc.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(MC_NT_DIR)/config.h
+
+$(SLANG_OBJS_DIR)/slkeymap.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slgetkey.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slfile.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(SLANG_SRC_DIR)/slfile.h
+
+$(SLANG_OBJS_DIR)/slerr.obj:\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(MC_NT_DIR)/config.h
+
+$(SLANG_OBJS_DIR)/slcmd.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slclass.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/slarray.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h\
+	$(SLANG_SRC_DIR)/slarray.h
+
+$(SLANG_OBJS_DIR)/slang.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+
+$(SLANG_OBJS_DIR)/SLDEBUG.obj:\
+	$(SLANG_SRC_DIR)/_slang.h\
+	$(MC_NT_DIR)/config.h\
+	$(SLANG_SRC_DIR)/slang.h\
+	$(SLANG_SRC_DIR)/slconfig.h
+

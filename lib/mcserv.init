@@ -1,0 +1,33 @@
+#!/bin/sh
+#
+# skeleton      Example file to build /etc/init.d scripts.
+#
+# Version:      @(#) /etc/init.d/mcserv  09-Apr-1997
+#
+# Author:       Tomasz K³oczko, <kloczek@rudy.mif.pg.gda.pl>
+#
+
+# Source function library.
+. /etc/rc.d/init.d/functions
+
+# See how we were called.
+case "$1" in
+  start)
+        echo -n "Starting mcserv services: "
+	daemon /usr/bin/mcserv -d
+	touch /var/lock/subsys/mcserv
+	echo
+	;;
+  stop)
+        echo -n "Shutting down mcserv services: "
+	killproc mcserv
+	rm -f /var/lock/subsys/mcserv
+	echo
+	;;
+  *)
+	echo "Usage: mcserv.init {start|stop}"
+	exit 1
+esac
+
+exit 0
+
