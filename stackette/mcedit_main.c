@@ -35,8 +35,12 @@ void interactive_display (char *filename, char *node) { }
 
 int main (int argc, char *argv [])
 {
-    char *file = argc > 1 ? argv [1] : "";
+    static char filebuf [256];
+    /* a local pointer to filebuf got clobbered by the compiler/runtime: pass
+       the static buffer itself */
 
+    if (argc > 1)
+	strncpy (filebuf, argv [1], sizeof (filebuf) - 1);
     home_dir = getenv ("HOME");
     if (!home_dir)
 	home_dir = "/";
@@ -46,13 +50,15 @@ int main (int argc, char *argv [])
     initscr ();
     init_uid_gid_cache ();
     do_enter_ca_mode ();
-    init_colors ();
+    mc_raw_mode ();
+    noecho ();
     keypad (stdscr, TRUE);
     nodelay (stdscr, FALSE);
+    init_colors ();
     midnight_colors [1] = REVERSE_COLOR;
     midnight_colors [2] = INPUT_COLOR;
     midnight_colors [3] = NORMAL_COLOR;
-    edit (file);
+    edit (filebuf);
     clr_scr ();
     reset_shell_mode ();
     mc_noraw_mode ();

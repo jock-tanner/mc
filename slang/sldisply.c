@@ -183,7 +183,7 @@ static int Cursor_Set;		       /* 1 if cursor position known, 0
 
 
 #ifdef MC_STACKETTE
-#define MAX_OUTPUT_BUFFER_SIZE 1024
+#define MAX_OUTPUT_BUFFER_SIZE 512
 #else
 #define MAX_OUTPUT_BUFFER_SIZE 4096
 #endif
@@ -1205,8 +1205,8 @@ EXTERN char *tgetstr(char *, char **);
 EXTERN int tgetent(char *, char *);
 EXTERN int tgetnum(char *);
 EXTERN int tgetflag(char *);
-static char Tstr_Buf[1024];
-static char Tbuf[2048];
+static char Tstr_Buf[640];
+static char Tbuf[1024];
 #define TGETNUM tgetnum
 #define TGETFLAG tgetflag
 #endif

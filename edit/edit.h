@@ -161,10 +161,14 @@
 #define M_EDIT_BUF_SIZE 16383
 #endif
 
-#define SIZE_LIMIT (EDIT_BUF_SIZE * (MAXBUFF - 2))
+#define SIZE_LIMIT ((long) EDIT_BUF_SIZE * (MAXBUFF - 2))
 /* Note a 16k stack is 64k of data and enough to hold (usually) around 10
    pages of undo info. */
+#ifdef MC_STACKETTE
+#define STACK_BITS 9
+#else
 #define STACK_BITS 14
+#endif
 #define MAX_STACK (1<<(STACK_BITS-1))	/* the most that one command can occupy without giving a warning */
 #define STACK_SIZE (1<<STACK_BITS)
 #define M_STACK_SIZE (STACK_SIZE-1)

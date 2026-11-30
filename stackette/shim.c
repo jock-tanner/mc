@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <sys/time.h>
 
+void mc_dbg (const char *, ...);
 /* one byte of look-ahead on the terminal, used by select() and SLsys_getkey() */
 static int peeked = -1;
 
@@ -27,16 +28,19 @@ int mc_inpending (int fd, int tenths)
     unsigned char c;
     int n;
 
-    if (peeked >= 0)
+    if (peeked >= 0) {
 	return 1;
+    }
     if (tcgetattr (fd, &o) < 0)
 	return 0;
     t = o;
     t.c_lflag &= ~ICANON;
     t.c_cc[VMIN] = 0;
-    t.c_cc[VTIME] = tenths > 255 ? 255 : tenths;
+    t.c_cc[VTIME] = tenths ? 1 : 0;
     tcsetattr (fd, TCSANOW, &t);
-    n = read (fd, &c, 1);
+    do {
+	n = read (fd, &c, 1);
+    } while (n == 0 && --tenths > 0);
     tcsetattr (fd, TCSANOW, &o);
     if (n == 1) {
 	peeked = c;
@@ -79,3 +83,29 @@ int symlink (const char *a, const char *b)
     errno = EPERM;
     return -1;
 }
+
+#include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
+/* debug output to the file /dbg (the screen belongs to the editor) */
+void mc_dbg (const char *fmt, ...)
+{
+    va_list ap;
+
+    va_start (ap, fmt);
+    vfprintf (stderr, fmt, ap);
+    va_end (ap);
+}
+
+/* the password and group files are not read: their code and buffers take
+   3 KiB of the data space */
+struct passwd *getpwuid (int u) { return 0; }
+struct passwd *getpwnam (const char *n) { return 0; }
+struct group *getgrgid (int g) { return 0; }
+struct group *getgrnam (const char *n) { return 0; }
+struct passwd *getpwent (void) { return 0; }
+void setpwent (void) { }
+void endpwent (void) { }
+struct group *getgrent (void) { return 0; }
+void setgrent (void) { }
+void endgrent (void) { }

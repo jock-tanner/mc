@@ -44,4 +44,4 @@ i=0
 while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((5 + i)):2 -b$((5 + i)):0xc000"; i=$((i + 1)); done
 $ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:0 -o mcedit.out $OUT/crtso.o o/*.o \
 	nf/doprnt.o nf/doscan.o $OUT/libsys.a $OUT/libc.a $OUT/libm.a $PLAT/libfp.a $PLAT/libem.a $PLAT/libend.a
-python3 $T/ack2minix.py mcedit.out -o mcedit --stack 0x1000 --heap 0x4800
+python3 $T/ack2minix.py mcedit.out -o mcedit --stack 0x1000 --heap 0x5a00

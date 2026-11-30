@@ -621,17 +621,16 @@ int edit (const char *_file)
     int midnight_colors[4];
     char *text = 0;
 
+#ifndef MC_STACKETTE
     if (!made_directory) {
 	mc_mkdir (catstrs (home_dir, EDIT_DIR, 0), 0777);
 	made_directory = 1;
     }
-    if (_file) {
-	if (!(*_file)) {
-	    _file = 0;
-	    text = "";
-	}
-    } else
+#endif
+    if (_file == 0 || _file [0] == 0) {
+	_file = 0;
 	text = "";
+    }
 
     if (!(wedit = edit_init (NULL, LINES - 2, COLS, _file, text, ""))) {
 	message (1, " Error ", get_error_msg (""));
