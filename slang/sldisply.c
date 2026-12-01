@@ -802,7 +802,7 @@ static void write_attributes (SLtt_Char_Type fgbg)
 	if ((fgbg & SLTT_ALTC_MASK) 
 	    != (Current_Fgbg & SLTT_ALTC_MASK))
 	  {
-	     SLtt_set_alt_char_set ((int) (fgbg & SLTT_ALTC_MASK));
+	     SLtt_set_alt_char_set ((fgbg & SLTT_ALTC_MASK) != 0);
 	  }
 	
 	if (fgbg & SLTT_ULINE_MASK) SLtt_write_string (UnderLine_Vid_Str);
@@ -992,7 +992,7 @@ static void send_attr_str(SLang_Char_Type *s)
                             * the alt character set state...
                             */
                            if ((attr & SLTT_ALTC_MASK) != (Current_Fgbg & SLTT_ALTC_MASK))
-                             SLtt_set_alt_char_set ((int) (attr & SLTT_ALTC_MASK));
+                             SLtt_set_alt_char_set ((attr & SLTT_ALTC_MASK) != 0);
 			    Current_Fgbg = attr;
 			 }
 		       else write_attributes (attr);

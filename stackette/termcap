@@ -4,4 +4,4 @@ vt100|vt100-am|dec vt100:\
 	:so=2\E[7m:se=2\E[m:us=2\E[4m:ue=2\E[m:md=2\E[1m:mr=2\E[7m:me=2\E[m:\
 	:sr=5\EM:ho=\E[H:xn:sc=\E7:rc=\E8:cs=\E[%i%d;%dr:\
 	:ku=\EOA:kd=\EOB:kr=\EOC:kl=\EOD:kb=^H:\
-	:as=^N:ae=^O:ac=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~:
+	:as=\016:ae=\017:eA=\E)0:ac=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~:
