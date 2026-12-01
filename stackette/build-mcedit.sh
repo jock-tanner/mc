@@ -18,22 +18,28 @@ CC="$ACK -mstackette -O -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE 
 for f in doprnt doscan; do
 	$ACK -mstackette -O -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
 done
-SRC="edit/edit edit/editcmd edit/editdraw edit/editmenu edit/editwidget src/widget src/dlg src/dialog src/wtools
+PROG=${PROG:-mcedit}
+COMMON="src/widget src/dlg src/dialog src/wtools
 src/menu src/key src/color src/util src/utilunix src/profile src/win src/complete src/background src/fsusage
 src/mountlist slang/sldisply slang/slerr slang/slgetkey src/slint slang/slsmg slang/sltermin slang/sltoken
-slang/slutty src/terms stackette/shim stackette/mcedit_main"
+slang/slutty src/terms stackette/shim"
+case $PROG in
+mcedit) SRC="edit/edit edit/editcmd edit/editdraw edit/editmenu edit/editwidget $COMMON stackette/mcedit_main";;
+mcview) SRC="src/view $COMMON stackette/mcview_main";;
+esac
 ROOT="slang/slmemcpy slang/slmemset"
 for f in $SRC $ROOT; do
 	b=$(basename $f)
 	d=
-	case $f in edit/*) d=-DMIDNIGHT;; stackette/mcedit_main) d=-DMIDNIGHT;; esac
+	case $f in edit/*) d=-DMIDNIGHT;; stackette/mcedit_main) d=-DMIDNIGHT;;
+	stackette/mcview_main) d=-DMIDNIGHT;; esac
 	$CC $d -c.s -o s/$b.s $H/$f.c 2>$b.err || { echo "FAIL $f"; head -3 $b.err; exit 1; }
 done
 $CC -DREGEX_MALLOC -c.s -o s/regex.s $H/src/regex.c 2>/dev/null
-for b in $(for f in $ROOT; do basename $f; done) mcedit_main shim; do
+for b in $(for f in $ROOT; do basename $f; done) ${PROG}_main shim; do
 	$ACK -mstackette -c.o -o o/$b.o s/$b.s
 done
-FILES=$(for f in $SRC; do b=$(basename $f); case $b in mcedit_main|shim) ;; *) echo s/$b.s;; esac; done)
+FILES=$(for f in $SRC; do b=$(basename $f); case $b in ${PROG}_main|shim) ;; *) echo s/$b.s;; esac; done)
 OVG=$(python3 $T/ovlpack.py -A $ACKDIR $FILES s/regex.s)
 python3 $T/ovlprep.py -o p -t p/ovl_thunks.s $OVG
 n=$(echo "$OVG" | tr -cd + | wc -c); n=$((n + 1))
@@ -42,6 +48,7 @@ for f in p/*.s; do $ACK -mstackette -c.o -o o/$(basename $f .s).o $f; done
 ovlopt=
 i=0
 while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((5 + i)):2 -b$((5 + i)):0xc000"; i=$((i + 1)); done
-$ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:0 -o mcedit.out $OUT/crtso.o o/*.o \
+$ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:0 -o $PROG.out $OUT/crtso.o o/*.o \
 	nf/doprnt.o nf/doscan.o $OUT/libsys.a $OUT/libc.a $OUT/libm.a $PLAT/libfp.a $PLAT/libem.a $PLAT/libend.a
-python3 $T/ack2minix.py mcedit.out -o mcedit --stack 0x1000 --heap 0x5a00
+python3 $T/ack2minix.py $PROG.out -o $PROG --stack 0x1000 --heap 0x5a00
+chmod 755 $PROG
