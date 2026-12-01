@@ -64,8 +64,13 @@ extern char *find_ignore_dirs;
 
 char *profile_name;
 
-char setup_color_string [4096];
-char term_color_string [4096];
+#ifdef MC_STACKETTE
+#define MC_COLORBUF 256
+#else
+#define MC_COLORBUF 4096
+#endif
+char setup_color_string [MC_COLORBUF];
+char term_color_string [MC_COLORBUF];
 
 #define load_int(a,b,c) GetPrivateProfileInt(a,b,c,profile_name)
 #define load_string(a,b,c,d,e) GetPrivateProfileString(a,b,c,d,e,profile_name)

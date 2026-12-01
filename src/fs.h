@@ -11,7 +11,9 @@
 #endif
 #include <sys/stat.h>
 
-#ifndef MAXPATHLEN
+#ifdef MC_STACKETTE
+#   define MC_MAXPATHLEN 256
+#elif !defined (MAXPATHLEN)
 #   define MC_MAXPATHLEN 4096
 #else
 #   define MC_MAXPATHLEN MAXPATHLEN

@@ -1,8 +1,16 @@
 #ifndef __DIR_H
 #define __DIR_H
 
+#ifdef MC_STACKETTE
+#define MIN_FILES 24
+#else
 #define MIN_FILES 128
+#endif
+#ifdef MC_STACKETTE
+#define RESIZE_STEPS 16
+#else
 #define RESIZE_STEPS 128
+#endif
 
 typedef struct {
 

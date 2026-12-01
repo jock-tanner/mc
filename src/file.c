@@ -53,6 +53,10 @@
 /* {{{ Include files */
 
 #include <config.h>
+#ifdef MC_STACKETTE
+#include <sys/types.h>
+#include <sys/time.h>
+#endif
 /* Hack: the vfs code should not rely on this */
 #define WITH_FULL_PATHS 1
 
@@ -1019,7 +1023,7 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
 	long   dt;
 	char   *stalled_msg;
 	
-	gettimeofday (&tv_transfer_start, (struct timezone *) NULL);
+	gettimeofday (&tv_transfer_start, NULL);
 	tv_last_update = tv_transfer_start;
 	eta_secs = 0.0;
 	
