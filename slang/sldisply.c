@@ -1206,7 +1206,7 @@ EXTERN int tgetent(char *, char *);
 EXTERN int tgetnum(char *);
 EXTERN int tgetflag(char *);
 static char Tstr_Buf[640];
-static char Tbuf[1024];
+static char Tbuf[768];
 #define TGETNUM tgetnum
 #define TGETFLAG tgetflag
 #endif

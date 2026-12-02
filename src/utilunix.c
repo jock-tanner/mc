@@ -66,7 +66,11 @@
 struct sigaction startup_handler;
 extern struct mount_entry *mount_list;
 
+#ifdef MC_STACKETTE
+#define UID_CACHE_SIZE 24
+#else
 #define UID_CACHE_SIZE 200
+#endif
 #define GID_CACHE_SIZE 30
 
 typedef struct {

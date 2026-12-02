@@ -198,15 +198,15 @@ string_file_size (file_entry *fe, int len)
     else
 #endif 
     {   
-        sprintf (buffer, "%d", (int) fe->buf.st_size);
+        sprintf (buffer, "%ld", (long) fe->buf.st_size);
         if (len && (i = strlen (buffer)) > len) {
             if (i - 2 > len) {
                 if (i - 5 > len)
-                    sprintf (buffer, "%dG", (int) ((fe->buf.st_size) >> 30));
+                    sprintf (buffer, "%ldG", (long) ((fe->buf.st_size) >> 30));
                 else
-                    sprintf (buffer, "%dM", (int) ((fe->buf.st_size) >> 20));
+                    sprintf (buffer, "%ldM", (long) ((fe->buf.st_size) >> 20));
             } else
-                sprintf (buffer, "%dK", (int) ((fe->buf.st_size) >> 10));
+                sprintf (buffer, "%ldK", (long) ((fe->buf.st_size) >> 10));
         }
     }
     return buffer;

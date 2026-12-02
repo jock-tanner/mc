@@ -65,7 +65,7 @@ extern char *find_ignore_dirs;
 char *profile_name;
 
 #ifdef MC_STACKETTE
-#define MC_COLORBUF 256
+#define MC_COLORBUF 128
 #else
 #define MC_COLORBUF 4096
 #endif

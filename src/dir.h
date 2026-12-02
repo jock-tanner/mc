@@ -2,7 +2,7 @@
 #define __DIR_H
 
 #ifdef MC_STACKETTE
-#define MIN_FILES 24
+#define MIN_FILES 10
 #else
 #define MIN_FILES 128
 #endif

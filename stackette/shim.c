@@ -109,3 +109,9 @@ void endpwent (void) { }
 struct group *getgrent (void) { return 0; }
 void setgrent (void) { }
 void endgrent (void) { }
+
+void mc_brk (int tag)
+{
+    extern char *sbrk (int);
+    mc_dbg ("BRK %d %u\n", tag, (unsigned) sbrk (0));
+}

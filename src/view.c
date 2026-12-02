@@ -217,13 +217,42 @@ view_destroy (WView *view)
 #endif
 }
 
+#ifdef MC_STACKETTE
+/* Data space is scarce: read regular files through a small window */
+#define PG_SIZE 512
+static unsigned char pgbuf [PG_SIZE];
+static long pgstart = -1;
+static int pgcount;
+static int pgfile = -1;
+#endif
+
 static int
-get_byte (WView *view, int byte_index)
+get_byte (WView *view, long byte_index)
 {
-    int page   = byte_index / VIEW_PAGE_SIZE + 1;
-    int offset = byte_index % VIEW_PAGE_SIZE;
+    int page   = (int) (byte_index / VIEW_PAGE_SIZE) + 1;
+    int offset = (int) (byte_index % VIEW_PAGE_SIZE);
     int i, n;
     block_ptr_t *tmp;
+#ifdef MC_STACKETTE
+    if (!view->growing_buffer && view->data == NULL && view->file >= 0) {
+	long start;
+
+	if (byte_index < 0 || byte_index >= view->last_byte)
+	    return -1;
+	start = byte_index - byte_index % PG_SIZE;
+	if (start != pgstart || pgfile != view->file) {
+	    mc_lseek (view->file, start, SEEK_SET);
+	    pgcount = mc_read (view->file, pgbuf, PG_SIZE);
+	    if (pgcount < 0)
+		pgcount = 0;
+	    pgstart = start;
+	    pgfile = view->file;
+	}
+	if (byte_index - start >= pgcount)
+	    return -1;
+	return pgbuf [(int) (byte_index - start)];
+    }
+#endif
     
     if (view->growing_buffer){
 	if (page > view->blocks){
@@ -348,7 +377,8 @@ put_editkey (WView *view, unsigned char key)
 			**	in view->data array to allow changes to be reflected
 			**	when user switches back to ascii mode
 			*/
-			view->data[view->edit_cursor] = byte_val;
+			if (view->data)
+			    view->data[view->edit_cursor] = byte_val;
 #endif /* HAVE_MMAP */
             node->offset = view->edit_cursor;
             node->value = byte_val;
@@ -541,6 +571,12 @@ static char *load_view_file (WView *view, char *filename)
     view->first = 0;
     view->bytes_read = view->s.st_size;
     view->mmapping = 1;
+    return 0;
+#elif defined (MC_STACKETTE)
+    view->data = NULL;
+    view->first = 0;
+    view->bytes_read = view->s.st_size;
+    pgstart = -1;
     return 0;
 #else /* ! HAVE_MMAP */
 	/* 
