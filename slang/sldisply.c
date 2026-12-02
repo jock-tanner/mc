@@ -1389,6 +1389,11 @@ termcap entry.", term);
 	  }
      }
    
+#ifdef MC_STACKETTE
+   /* the screen buffers cost 4 bytes per cell of the scarce data space */
+   if (SLtt_Screen_Cols > 132) SLtt_Screen_Cols = 132;
+   if (SLtt_Screen_Rows > 53) SLtt_Screen_Rows = 53;
+#endif
    is_xterm = (!strncmp (term, "xterm", 5) || !strcmp (term, "vs100"));
    
    if ((Scroll_R_Str == NULL) 

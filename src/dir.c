@@ -310,10 +310,11 @@ add_dotdot_to_list (dir_list *list, int index)
     
     /* Need to grow the *list? */
     if (index == list->size) {
-	list->list = realloc (list->list, sizeof (file_entry) *
-			      (list->size + RESIZE_STEPS));
-	if (!list->list)
+	file_entry *grown = realloc (list->list, sizeof (file_entry) *
+				     (list->size + RESIZE_STEPS));
+	if (!grown)
 	    return 0;
+	list->list = grown;
 	list->size += RESIZE_STEPS;
     }
 
@@ -399,10 +400,11 @@ int handle_dirent (dir_list *list, char *filter, struct dirent *dp,
 
     /* Need to grow the *list? */
     if (next_free == list->size){
-	list->list = realloc (list->list, sizeof (file_entry) *
-			      (list->size + RESIZE_STEPS));
-	if (!list->list)
+	file_entry *grown = realloc (list->list, sizeof (file_entry) *
+				     (list->size + RESIZE_STEPS));
+	if (!grown)
 	    return -1;
+	list->list = grown;
 	list->size += RESIZE_STEPS;
     }
     return 1;
@@ -438,10 +440,11 @@ int handle_path (dir_list *list, char *path,
 
     /* Need to grow the *list? */
     if (next_free == list->size){
-	list->list = realloc (list->list, sizeof (file_entry) *
-			      (list->size + RESIZE_STEPS));
-	if (!list->list)
+	file_entry *grown = realloc (list->list, sizeof (file_entry) *
+				     (list->size + RESIZE_STEPS));
+	if (!grown)
 	    return -1;
+	list->list = grown;
 	list->size += RESIZE_STEPS;
     }
     return 1;

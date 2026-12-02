@@ -52,7 +52,9 @@ UniConv_Table [] = {
 #define TOUCHED 0x1
 #define TRASHED 0x2
 
-#ifndef pc_system
+#ifdef MC_STACKETTE
+#define MAX_SCREEN_SIZE 53
+#elif !defined (pc_system)
 #define MAX_SCREEN_SIZE 120
 #else
 #define MAX_SCREEN_SIZE 75
