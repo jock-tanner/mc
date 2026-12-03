@@ -835,6 +835,17 @@ void view_other_cmd (void)
     char **new_dir_p;
 #endif
 
+#ifdef MC_STACKETTE
+    /* no pty on Minix: run the shell on the plain screen and come back */
+    {
+	extern void exec_shell (void);
+
+	exec_shell ();
+	touchwin (stdscr);
+	repaint_screen ();
+	return;
+    }
+#endif
     if (!xterm_flag && !console_flag && !use_subshell){
 	if (message_flag)
 	    message (1, " Error ", " Not an xterm or Linux console; \n"

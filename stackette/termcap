@@ -3,5 +3,5 @@ vt100|vt100-am|dec vt100:\
 	:cm=5\E[%i%d;%dH:nd=2\E[C:up=2\E[A:ce=3\E[K:cd=50\E[J:\
 	:so=2\E[7m:se=2\E[m:us=2\E[4m:ue=2\E[m:md=2\E[1m:mr=2\E[7m:me=2\E[m:\
 	:sr=5\EM:ho=\E[H:xn:sc=\E7:rc=\E8:cs=\E[%i%d;%dr:\
-	:ku=\EOA:kd=\EOB:kr=\EOC:kl=\EOD:kb=^H:\
+	:ku=\EOA:kd=\EOB:kr=\EOC:kl=\EOD:kb=^H:kP=\E[5~:kN=\E[6~:\
 	:as=\016:ae=\017:eA=\E)0:ac=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~:
