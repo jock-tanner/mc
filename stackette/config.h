@@ -399,6 +399,6 @@ typedef unsigned short umode_t;
 #    define OS2_NT 1
 #endif
 
-#define LIBDIR "/usr/lib/mc"
+#define LIBDIR "/usr/lib/mc/"
 #include "inc/mcport.h"
 #define MC_STACKETTE 1

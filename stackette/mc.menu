@@ -1,0 +1,25 @@
+shell_patterns=0
++ ! t t
+@	Do something on the current file
+	%{Enter command} ./%f
+
++ t r & ! t t
+c	Compare the file with the one in the other panel (diff)
+	diff %f %D/%f >/tmp/mcd.$$ && echo "%f and %D/%f are identical" >/tmp/mcd.$$
+	mcview /tmp/mcd.$$
+	rm -f /tmp/mcd.$$
+
++ t r & ! t t
+C	List differing bytes of the file and its copy (cmp -l)
+	cmp -l %f %D/%f >/tmp/mcd.$$ && echo "%f and %D/%f are identical" >/tmp/mcd.$$
+	mcview /tmp/mcd.$$
+	rm -f /tmp/mcd.$$
+
+i	Compare this directory with the other panel's (diff -r)
+	diff -r %d %D >/tmp/mcd.$$ && echo "the directories are identical" >/tmp/mcd.$$
+	mcview /tmp/mcd.$$
+	rm -f /tmp/mcd.$$
+
++ t r & ! t t
+a	Append file to opposite
+	cat %f >>%D/%f
