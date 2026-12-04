@@ -21,8 +21,6 @@ void done_panelize (void) { }
 void learn_keys (void) { }
 
 /* find, chmod/chown, help, info and the configuration boxes are left out */
-char *find_ignore_dirs;
-void do_find (void) { }
 char *cd_dialog (void) { return 0; }
 char *tree (char *dir) { return 0; }
 void symlink_dialog (char *a, char *b, char **c, char **d) { *c = 0; *d = 0; }
@@ -32,6 +30,3 @@ void *sort_box (void *f, int *r, int *c) { return f; }
 int display_box (void *p, char **u, char **m, int *f, int n) { return 0; }
 void confirm_box (void) { }
 void display_bits_box (void) { }
-void chown_cmd (void) { }
-void chmod_cmd (void) { }
-void chown_advanced_cmd (void) { }

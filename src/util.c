@@ -164,7 +164,11 @@ char *trim (char *s, char *d, int len)
  */
 char *name_trunc (char *txt, int trunc_len)
 {
+    #ifdef MC_STACKETTE
+    static char x [144];	/* the screen is 132 columns at most */
+#else
     static char x [MC_MAXPATHLEN+MC_MAXPATHLEN];
+#endif
     int    txt_len;
     char *p;
 
@@ -562,7 +566,11 @@ char *file_date_pck (time_t when)
 
 char *extract_line (char *s, char *top)
 {
+#ifdef MC_STACKETTE
+    static char tmp_line [256];
+#else
     static char tmp_line [500];
+#endif
     char *t = tmp_line;
     
     while (*s && *s != '\n' && (t - tmp_line) < sizeof (tmp_line)-1 && s < top)
@@ -652,7 +660,11 @@ static void prepare_environment (void)
 
 char *unix_error_string (int error_num)
 {
+#ifdef MC_STACKETTE
+    static char buffer [128];
+#else
     static char buffer [256];
+#endif
     char *error_msg;
 	
 #ifdef HAVE_STRERROR

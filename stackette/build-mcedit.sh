@@ -26,7 +26,7 @@ slang/slutty src/terms stackette/shim"
 case $PROG in
 mcedit) SRC="edit/edit edit/editcmd edit/editdraw edit/editmenu edit/editwidget $COMMON stackette/mcedit_main";;
 mcview) SRC="src/view $COMMON stackette/mcview_main";;
-mc) SRC="src/main src/cmd src/command src/dir src/dirhist src/file src/layout src/screen src/option src/setup src/user src/tree src/ext src/subshell src/mouse src/view $COMMON stackette/mc_main";;
+mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command src/dir src/dirhist src/file src/layout src/screen src/option src/setup src/user src/tree src/ext src/subshell src/mouse src/view $COMMON stackette/mc_main";;
 esac
 ROOT="slang/slmemcpy slang/slmemset"
 for f in $SRC $ROOT; do
