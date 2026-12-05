@@ -150,7 +150,7 @@ sort_ctime (const file_entry *a, const file_entry *b)
     int bd = MY_ISDIR (b);
 
     if (ad == bd || mix_all_files)
-	return (a->buf.st_ctime - b->buf.st_ctime) * reverse;
+	return (a->buf.st_mtime - b->buf.st_mtime) * reverse;
     else
 	return bd-ad;
 }
@@ -162,7 +162,7 @@ sort_atime (const file_entry *a, const file_entry *b)
     int bd = MY_ISDIR (b);
 
     if (ad == bd || mix_all_files)
-	return (a->buf.st_atime - b->buf.st_atime) * reverse;
+	return (a->buf.st_mtime - b->buf.st_mtime) * reverse;
     else
 	return bd-ad;
 }
@@ -230,7 +230,7 @@ sort_nuid (const file_entry *a, const file_entry *b)
 inline static int
 file_type_to_num (const file_entry *fe)
 {
-    const struct stat *s = &fe->buf;
+    const fe_stat *s = &fe->buf;
     
     if (S_ISDIR (s->st_mode))
 	return 0;
@@ -301,21 +301,41 @@ void clean_dir (dir_list *list, int count)
     }
 }
 
+/* Grow the list by RESIZE_STEPS entries. Where memory is tight (stackette) it
+ * refuses to take the last bytes: the rest of mc still needs some, and a failed
+ * allocation there corrupts the screen and the lists. */
+static int grow_dir_list (dir_list *list, int reserve)
+{
+    file_entry *grown;
+#ifdef MC_STACKETTE
+    if (reserve) {
+	void *probe = malloc (3072);
+
+	if (!probe)
+	    return 0;
+	free (probe);
+    }
+#endif
+    grown = realloc (list->list, sizeof (file_entry) * (list->size + RESIZE_STEPS));
+    if (!grown)
+	return 0;
+    list->list = grown;
+    list->size += RESIZE_STEPS;
+    return 1;
+}
+
 static int 
 add_dotdot_to_list (dir_list *list, int index)
 {
     char buffer [MC_MAXPATHLEN + MC_MAXPATHLEN];
+    struct stat dotdot_stat;
     char *p, *s;
     int i = 0;
     
     /* Need to grow the *list? */
     if (index == list->size) {
-	file_entry *grown = realloc (list->list, sizeof (file_entry) *
-				     (list->size + RESIZE_STEPS));
-	if (!grown)
+	if (!grow_dir_list (list, 0))
 	    return 0;
-	list->list = grown;
-	list->size += RESIZE_STEPS;
     }
 
     (list->list) [index].fnamelen = 2;
@@ -332,7 +352,8 @@ add_dotdot_to_list (dir_list *list, int index)
     for (;;) {
     	strcat (buffer, PATH_SEP_STR "..");
         p = vfs_canon (buffer);
-        if (mc_stat (p, &((list->list) [index].buf)) != -1){
+        if (mc_stat (p, &dotdot_stat) != -1){
+	    FE_STAT ((list->list) [index].buf, dotdot_stat);
 	    free (p);
             break;
 	}
@@ -400,12 +421,8 @@ int handle_dirent (dir_list *list, char *filter, struct dirent *dp,
 
     /* Need to grow the *list? */
     if (next_free == list->size){
-	file_entry *grown = realloc (list->list, sizeof (file_entry) *
-				     (list->size + RESIZE_STEPS));
-	if (!grown)
+	if (!grow_dir_list (list, 1))
 	    return -1;
-	list->list = grown;
-	list->size += RESIZE_STEPS;
     }
     return 1;
 }
@@ -440,12 +457,8 @@ int handle_path (dir_list *list, char *path,
 
     /* Need to grow the *list? */
     if (next_free == list->size){
-	file_entry *grown = realloc (list->list, sizeof (file_entry) *
-				     (list->size + RESIZE_STEPS));
-	if (!grown)
+	if (!grow_dir_list (list, 1))
 	    return -1;
-	list->list = grown;
-	list->size += RESIZE_STEPS;
     }
     return 1;
 }
@@ -474,11 +487,13 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
 	    return next_free;
 	list->list [next_free].fnamelen = NLENGTH (dp);
 	list->list [next_free].fname = strdup (dp->d_name);
+	if (!list->list [next_free].fname)
+	    return next_free;
 	list->list [next_free].cache = NULL; 
 	list->list [next_free].f.marked = 0;
 	list->list [next_free].f.link_to_dir = link_to_dir;
 	list->list [next_free].f.stalled_link = stalled_link;
-	list->list [next_free].buf = buf;
+	FE_STAT (list->list [next_free].buf, buf);
 	if (strcmp (dp->d_name, ".." ) == 0)
 	    dotdot_found = 1;
 	next_free++;
@@ -488,7 +503,8 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
 
     if (next_free) {
 	if (!dotdot_found)
-	    add_dotdot_to_list (list, next_free++);
+	    if (add_dotdot_to_list (list, next_free))
+		next_free++;
 	do_sort (list, sort, next_free-1, reverse, case_sensitive);
     }
     else
@@ -613,10 +629,12 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
 	
 	list->list [next_free].fnamelen = tmp_len;
 	list->list [next_free].fname = strdup (dp->d_name);
+	if (!list->list [next_free].fname)
+	    return next_free;
 	list->list [next_free].cache = NULL;
 	list->list [next_free].f.link_to_dir = link_to_dir;
 	list->list [next_free].f.stalled_link = stalled_link;
-	list->list [next_free].buf = buf;
+	FE_STAT (list->list [next_free].buf, buf);
 	if (strcmp (dp->d_name, ".." ) == 0)
 	    dotdot_found = 1;
 	next_free++;
@@ -627,7 +645,8 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
     end_tree_check (NULL);
     if (next_free) {
 	if (!dotdot_found)
-	    add_dotdot_to_list (list, next_free++);
+	    if (add_dotdot_to_list (list, next_free))
+		next_free++;
 	do_sort (list, sort, next_free-1, rev, case_sensitive);
     }
     else

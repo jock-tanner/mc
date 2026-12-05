@@ -221,13 +221,13 @@ string_file_mtime (file_entry *fe, int len)
 char *
 string_file_atime (file_entry *fe, int len)
 {
-    return file_date (fe->buf.st_atime);
+    return file_date (fe->buf.st_mtime);
 }
 
 char *
 string_file_ctime (file_entry *fe, int len)
 {
-    return file_date (fe->buf.st_ctime);
+    return file_date (fe->buf.st_mtime);
 }
 
 char *

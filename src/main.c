@@ -414,16 +414,18 @@ void cd_try_to_select (WPanel *panel)
 void reload_panelized (WPanel *panel)
 {
     int i, j;
+    struct stat lst;
     dir_list *list = &panel->dir;
     
     if (panel != current_panel)
 	mc_chdir (panel->cwd);
 
     for (i = 0, j = 0; i < panel->count; i++){
-	if (mc_lstat (list->list [i].fname, &list->list [i].buf)){
+	if (mc_lstat (list->list [i].fname, &lst)){
 	    free (list->list [i].fname);
 	    continue;
 	}
+	FE_STAT (list->list [i].buf, lst);
 	if (j != i)
 	    list->list [j] = list->list [i];
 	j++;

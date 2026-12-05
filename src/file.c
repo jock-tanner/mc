@@ -1649,11 +1649,11 @@ get_file (struct stat *stat_buf)
     if (panel->marked){
 	for (i = 0; i < panel->count; i++)
 	    if (panel->dir.list [i].f.marked){
-		*stat_buf = panel->dir.list [i].buf;
+		FE_TO_STAT (*stat_buf, panel->dir.list [i].buf);
 		return panel->dir.list [i].fname;
 	    }
     } else {
-	*stat_buf = panel->dir.list [panel->selected].buf;
+	FE_TO_STAT (*stat_buf, panel->dir.list [panel->selected].buf);
 	return panel->dir.list [panel->selected].fname;
     }
     fprintf (stderr, " Internal error: get_file \n");
@@ -1980,7 +1980,7 @@ panel_operate (int operation, char *thedefault)
 	    if (!cpanel->dir.list [i].f.marked)
 		continue;	/* Skip the unmarked ones */
 	    source = cpanel->dir.list [i].fname;
-	    src_stat = cpanel->dir.list [i].buf;	/* Inefficient, should we use pointers? */
+	    FE_TO_STAT (src_stat, cpanel->dir.list [i].buf);	/* Inefficient, should we use pointers? */
 #ifdef WITH_FULL_PATHS
 	    if (source_with_path)
 	    	free (source_with_path);

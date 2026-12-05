@@ -12,13 +12,39 @@
 #define RESIZE_STEPS 128
 #endif
 
+#ifdef MC_STACKETTE
+/* 20 bytes instead of struct stat's 30: the atime, ctime and dev are not kept
+ * (the listing shows the mtime for them) */
+typedef struct {
+    mode_t st_mode;
+    nlink_t st_nlink;
+    uid_t st_uid;
+    gid_t st_gid;
+    dev_t st_rdev;
+    ino_t st_ino;
+    off_t st_size;
+    time_t st_mtime;
+} fe_stat;
+#define FE_STAT(d, s) ((d).st_mode = (s).st_mode, (d).st_nlink = (s).st_nlink, \
+    (d).st_uid = (s).st_uid, (d).st_gid = (s).st_gid, (d).st_rdev = (s).st_rdev, \
+    (d).st_ino = (s).st_ino, (d).st_size = (s).st_size, (d).st_mtime = (s).st_mtime)
+#define FE_TO_STAT(d, s) (memset (&(d), 0, sizeof (d)), (d).st_mode = (s).st_mode, \
+    (d).st_nlink = (s).st_nlink, (d).st_uid = (s).st_uid, (d).st_gid = (s).st_gid, \
+    (d).st_rdev = (s).st_rdev, (d).st_ino = (s).st_ino, (d).st_size = (s).st_size, \
+    (d).st_atime = (d).st_ctime = (d).st_mtime = (s).st_mtime)
+#else
+typedef struct stat fe_stat;
+#define FE_STAT(d, s) ((d) = (s))
+#define FE_TO_STAT(d, s) ((d) = (s))
+#endif
+
 typedef struct {
 
     /* File attributes */
 
     int  fnamelen;
     char *fname;
-    struct stat  buf;
+    fe_stat  buf;
 
     /* Flags */
     struct { 
