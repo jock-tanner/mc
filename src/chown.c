@@ -288,7 +288,7 @@ void chown_cmd (void)
         chown_label (0, name_trunc (fname, 15));
         chown_label (1, name_trunc (get_owner (sf_stat.st_uid), 15));
 	chown_label (2, name_trunc (get_group (sf_stat.st_gid), 15));
-        sprintf (buffer, "%d", c_fsize);
+        sprintf (buffer, "%ld", (long) sf_stat.st_size);
 	chown_label (3, buffer);
 	chown_label (4, string_perm (sf_stat.st_mode));
 
