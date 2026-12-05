@@ -16,6 +16,9 @@
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  
  */
 
+#ifdef MC_STACKETTE
+#include "dpg.h"
+#endif
 #include <config.h>
 #include <string.h>
 #include <stdio.h>
@@ -241,7 +244,19 @@ static void apply_chowns (uid_t u, gid_t g)
 
 #define chown_label(n,txt) label_set_text (chown_label [n].l, txt)
 
+#ifdef MC_STACKETTE
+static void chown_cmd_1 (void);
 void chown_cmd (void)
+{
+    dpg_enter (0);
+    chown_cmd_1 ();
+    dpg_leave ();
+}
+static void chown_cmd_1 (void)
+#else
+void chown_cmd (void)
+#endif
+
 {
     char *fname;
     struct stat sf_stat;

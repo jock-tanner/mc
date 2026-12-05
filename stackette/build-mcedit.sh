@@ -29,6 +29,8 @@ mcview) SRC="src/view $COMMON stackette/mcview_main";;
 mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command src/dir src/dirhist src/file src/layout src/screen src/option src/setup src/user src/tree src/ext src/subshell src/mouse src/view $COMMON stackette/mc_main";;
 esac
 ROOT="slang/slmemcpy slang/slmemset"
+DPG=
+if [ $PROG = mc ]; then ROOT="$ROOT stackette/dpg"; DPG=chmod,chown,achown,find+file; fi
 for f in $SRC $ROOT; do
 	b=$(basename $f)
 	d=
@@ -42,14 +44,20 @@ for b in $(for f in $ROOT; do basename $f; done) ${PROG}_main shim; do
 done
 FILES=$(for f in $SRC; do b=$(basename $f); case $b in ${PROG}_main|shim) ;; *) echo s/$b.s;; esac; done)
 OVG=$(python3 $T/ovlpack.py -A $ACKDIR $FILES s/regex.s)
-python3 $T/ovlprep.py -o p -t p/ovl_thunks.s $OVG
+python3 $T/ovlprep.py ${DPG:+--dpg $DPG} -o p -t p/ovl_thunks.s $OVG
 n=$(echo "$OVG" | tr -cd + | wc -c); n=$((n + 1))
 objs=
 for f in p/*.s; do $ACK -mstackette -c.o -o o/$(basename $f .s).o $f; done
 ovlopt=
+rom0=0
+if [ -n "$DPG" ]; then
+	nd=$(echo "$DPG" | tr -cd + | wc -c); nd=$((nd + 1)); k=0
+	while [ $k -lt $nd ]; do ovlopt="$ovlopt -a$((5 + n + k)):2 -b$((5 + n + k)):2"; k=$((k + 1)); done
+	rom0=0x1000
+fi
 i=0
 while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((5 + i)):2 -b$((5 + i)):0xc000"; i=$((i + 1)); done
-$ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:0 -o $PROG.out $OUT/crtso.o o/*.o \
+$ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:$rom0 -o $PROG.out $OUT/crtso.o o/*.o \
 	nf/doprnt.o nf/doscan.o $OUT/libsys.a $OUT/libc.a $OUT/libm.a $PLAT/libfp.a $PLAT/libem.a $PLAT/libend.a
 python3 $T/ack2minix.py $PROG.out -o $PROG --stack 0x1000 --heap ${HEAP:-0x5a00}
 chmod 755 $PROG

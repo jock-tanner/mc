@@ -16,6 +16,9 @@
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  
  */
 
+#ifdef MC_STACKETTE
+#include "dpg.h"
+#endif
 #include <config.h>
 /* Needed for the extern declarations of integer parameters */
 #include <sys/types.h>
@@ -627,7 +630,19 @@ static void apply_advanced_chowns (struct stat *sf)
     } while (cpanel->marked);
 }
 
+#ifdef MC_STACKETTE
+static void chown_advanced_cmd_1 (void);
 void chown_advanced_cmd (void)
+{
+    dpg_enter (0);
+    chown_advanced_cmd_1 ();
+    dpg_leave ();
+}
+static void chown_advanced_cmd_1 (void)
+#else
+void chown_advanced_cmd (void)
+#endif
+
 {
 
     files_on_begin = cpanel->marked;

@@ -115,6 +115,17 @@
 
 #include "key.h"
 #include "../vfs/vfs.h"
+#ifdef MC_STACKETTE
+#include "dpg.h"
+/* the data of this file is in the data page 1: its entries show it */
+#define copy_file_file copy_file_file_1
+#define erase_dir erase_dir_1
+#define copy_dir_dir copy_dir_dir_1
+#define move_dir_dir move_dir_dir_1
+#define create_op_win create_op_win_1
+#define destroy_op_win destroy_op_win_1
+#define panel_operate panel_operate_1
+#endif
 
 #ifdef HAVE_TK
 #   include "tkmain.h"
@@ -2344,3 +2355,85 @@ query_replace (char *destname, struct stat *_s_stat, struct stat *_d_stat)
   Local variables:
   end:
 */
+
+#ifdef MC_STACKETTE
+#undef copy_file_file
+#undef erase_dir
+#undef copy_dir_dir
+#undef move_dir_dir
+#undef create_op_win
+#undef destroy_op_win
+#undef panel_operate
+
+int copy_file_file_1 (char *s, char *d, int toplevel, int ask_overwrite);
+int erase_dir_1 (char *s);
+int copy_dir_dir_1 (char *s, char *d, int toplevel, int move_over);
+int move_dir_dir_1 (char *s, char *d);
+void create_op_win_1 (int op, int with_eta);
+void destroy_op_win_1 (void);
+int panel_operate_1 (int op, char *thedefault);
+
+int copy_file_file (char *s, char *d, int toplevel, int ask_overwrite)
+{
+    int r;
+
+    dpg_enter (1);
+    r = copy_file_file_1 (s, d, toplevel, ask_overwrite);
+    dpg_leave ();
+    return r;
+}
+
+int erase_dir (char *s)
+{
+    int r;
+
+    dpg_enter (1);
+    r = erase_dir_1 (s);
+    dpg_leave ();
+    return r;
+}
+
+int copy_dir_dir (char *s, char *d, int toplevel, int move_over)
+{
+    int r;
+
+    dpg_enter (1);
+    r = copy_dir_dir_1 (s, d, toplevel, move_over);
+    dpg_leave ();
+    return r;
+}
+
+int move_dir_dir (char *s, char *d)
+{
+    int r;
+
+    dpg_enter (1);
+    r = move_dir_dir_1 (s, d);
+    dpg_leave ();
+    return r;
+}
+
+void create_op_win (int op, int with_eta)
+{
+    dpg_enter (1);
+    create_op_win_1 (op, with_eta);
+    dpg_leave ();
+}
+
+void destroy_op_win (void)
+{
+    dpg_enter (1);
+    destroy_op_win_1 ();
+    dpg_leave ();
+}
+
+int panel_operate (int op, char *thedefault)
+{
+    int r;
+
+    dpg_enter (1);
+    r = panel_operate_1 (op, thedefault);
+    dpg_leave ();
+    return r;
+}
+#endif

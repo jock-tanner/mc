@@ -18,6 +18,9 @@
    along with this program; if not, write to the Free Software
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
+#ifdef MC_STACKETTE
+#include "dpg.h"
+#endif
 #include <config.h>
 
 #ifdef _OS_NT
@@ -2701,6 +2704,9 @@ int main (int argc, char *argv [])
     /* Backward compatibility: Gives up privileges in case someone
        installed the mc as setuid */
     setuid (getuid ());
+#endif
+#ifdef MC_STACKETTE
+    dpg_init (argv [0]);
 #endif
     vfs_init ();
 

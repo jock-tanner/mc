@@ -16,6 +16,9 @@
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  
  */
 
+#ifdef MC_STACKETTE
+#include "dpg.h"
+#endif
 #include <config.h>
 #include <string.h>
 #include <stdio.h>
@@ -354,7 +357,19 @@ static void apply_mask (struct stat *sf)
     } while (cpanel->marked);
 }
 
+#ifdef MC_STACKETTE
+static void chmod_cmd_1 (void);
 void chmod_cmd (void)
+{
+    dpg_enter (0);
+    chmod_cmd_1 ();
+    dpg_leave ();
+}
+static void chmod_cmd_1 (void)
+#else
+void chmod_cmd (void)
+#endif
+
 {
     char buffer [10];
     char *fname;

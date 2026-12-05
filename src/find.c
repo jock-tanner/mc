@@ -18,6 +18,9 @@
    along with this program; if not, write to the Free Software
    Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
+#ifdef MC_STACKETTE
+#include "dpg.h"
+#endif
 #include <config.h>
 #include "tty.h"
 #include <string.h>
@@ -809,8 +812,20 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
     return return_value;
 }
 
+#ifdef MC_STACKETTE
+static void do_find_1 (void);
+void do_find (void)
+{
+    dpg_enter (0);
+    do_find_1 ();
+    dpg_leave ();
+}
+static void do_find_1 (void)
+#else
 void
 do_find (void)
+#endif
+
 {
     char *start_dir, *pattern, *content;
     char *filename, *dirname;
