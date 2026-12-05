@@ -127,11 +127,8 @@ static struct {
     { "horizontal_split", &horizontal_split },
     { "equal_split", &equal_split },
     { "first_panel_size", &first_panel_size },
-    { "menubar_visible", &menubar_visible },
     { "command_prompt", &command_prompt },
     { "keybar_visible", &keybar_visible },
-    { "message_visible", &message_visible },
-    { "xterm_hintbar", &xterm_hintbar },
     { "output_lines", &output_lines },
     { "show_mini_info", &show_mini_info },
     { 0, 0 }

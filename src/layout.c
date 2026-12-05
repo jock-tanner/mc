@@ -107,7 +107,7 @@ int command_prompt = 1;
 int keybar_visible = 1;
 
 /* Set if the nice message (hint) bar is visible */
-int message_visible = 1;
+int message_visible = 0;	/* the hint bar is gone */
 
 /* Set if you want the message bar shown in xterm title bar to save space */
 int xterm_hintbar = 0;
@@ -163,12 +163,9 @@ static struct {
     int    hpos;
     char   *tkname;
 } check_options [] = {
-    { "Xterm hintbar",	  &xterm_hintbar,0,    'X', 0, "h" },
-    { "hIntbar visible",  &message_visible,0,  'I', 1, "v" },
     { "Keybar visible",   &keybar_visible, 0,  'K', 0, "k" },
     { "command Prompt",   &command_prompt, 0,  'P', 8, "p" },
     { "show Mini status", &show_mini_info, 0,  'M', 5, "m" },
-    { "menuBar visible",  &menubar_visible, 0, 'B', 4, "me" },
     { "Equal split",      &equal_split, 0,     'E', 0, "eq" },
     { 0, 0, 0, 0, 0 }
 };
@@ -224,8 +221,8 @@ static int b2left_cback (int action, void *data)
     if (_equal_split){
 	/* Turn equal split off */
 	_equal_split = 0;
-	check_options [6].widget->state = check_options [6].widget->state & ~C_BOOL;
-	dlg_select_widget (layout_dlg, check_options [6].widget);
+	check_options [3].widget->state = check_options [3].widget->state & ~C_BOOL;
+	dlg_select_widget (layout_dlg, check_options [3].widget);
 	dlg_select_widget (layout_dlg, bleft_widget);
     }
     _first_panel_size++;
@@ -237,8 +234,8 @@ static int b2right_cback (int action, void *data)
     if (_equal_split){
 	/* Turn equal split off */
 	_equal_split = 0;
-	check_options [6].widget->state = check_options [6].widget->state & ~C_BOOL;
-	dlg_select_widget (layout_dlg, check_options [6].widget);
+	check_options [3].widget->state = check_options [3].widget->state & ~C_BOOL;
+	dlg_select_widget (layout_dlg, check_options [3].widget);
 	dlg_select_widget (layout_dlg, bright_widget);
     }
     _first_panel_size--;
@@ -298,13 +295,10 @@ static int layout_callback (struct Dlg_head *h, int Id, int Msg)
 
     case DLG_POST_KEY:
 #ifndef HAVE_X
-	_equal_split = check_options [6].widget->state & C_BOOL;
+	_equal_split = check_options [3].widget->state & C_BOOL;
 #endif
-	_menubar_visible = check_options [5].widget->state & C_BOOL;
-	_command_prompt = check_options [4].widget->state & C_BOOL;
-	_keybar_visible = check_options [2].widget->state & C_BOOL;
-	_message_visible = check_options [1].widget->state & C_BOOL;
-	_xterm_hintbar = check_options [0].widget->state & C_BOOL;
+	_command_prompt = check_options [1].widget->state & C_BOOL;
+	_keybar_visible = check_options [0].widget->state & C_BOOL;
 	if (console_flag){
 	    int minimum;
 	    if (_output_lines < 0)
@@ -374,7 +368,7 @@ static void init_layout (void)
 
 #define XTRACT(i) *check_options[i].variable, check_options[i].text,                             check_options[i].hkey, check_options[i].hpos,  check_options[i].tkname
 
-    for (i = 0; i < 6; i++){
+    for (i = 0; i < 3; i++){
 	check_options [i].widget = check_new (8 - i, 33, XTRACT(i));
 	add_widgetl (layout_dlg, check_options [i].widget, XV_WLAY_BELOWCLOSE);
     }
@@ -395,7 +389,7 @@ static void init_layout (void)
     add_widgetl (layout_dlg, bright_widget, XV_WLAY_RIGHTOF);
     bleft_widget = button_new (6, 15, B_2LEFT, "<", '<', 0, b2left_cback, 0, "<");
     add_widgetl (layout_dlg, bleft_widget, XV_WLAY_RIGHTOF);
-    check_options [6].widget = check_new (5, 8, XTRACT(6));
+    check_options [3].widget = check_new (5, 8, XTRACT(3));
 #endif
     old_first_panel_size = -1;
     old_horizontal_split = -1;
@@ -404,7 +398,7 @@ static void init_layout (void)
     _first_panel_size = first_panel_size;
     _output_lines = output_lines;
 #ifndef HAVE_X
-    add_widget (layout_dlg, check_options [6].widget);
+    add_widget (layout_dlg, check_options [3].widget);
     radio_widget = radio_new (3, 8, 2, s_split_direction, 1, "r");
     add_widget (layout_dlg, radio_widget);
     radio_widget->sel = horizontal_split;

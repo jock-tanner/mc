@@ -1102,60 +1102,6 @@ void mkdir_panel_cmd (void)
     mkdir_cmd (cpanel);
 }
 
-/* Returns a random hint */
-char *get_random_hint (void)
-{
-    char *data, *result, *eol;
-    int  len;
-    int start;
-    
-    /* Do not change hints more often than one minute */
-
-#ifdef SCO_FLAVOR
-    static time_t last;
-    time_t now;
-
-    time (&now);
-    if ((now - last) < 60)
-	return strdup ("");
-    last = now;
-#else
-    static last_sec;
-    static struct timeval tv;
-    
-    gettimeofday (&tv, NULL);
-    if (!(tv.tv_sec> last_sec+60))
-	return strdup (""); 
-    last_sec = tv.tv_sec;
-#endif
-
-    data = load_file (LIBDIR "mc.hint");
-    if (!data)
-	return 0;
-
-#ifdef SCO_FLAVOR
-    srand ((short) now);
-#else
-    srand (tv.tv_sec);
-#endif
-    /* get a random entry */
-    len = strlen (data);
-    start = rand () % len;
-    
-    for (;start; start--){
-	if (data [start] == '\n'){
-	    start++;
-	    break;
-	}
-    }
-    eol = strchr (&data [start], '\n');
-    if (eol)
-	*eol = 0;
-    result = strdup (&data [start]);
-    free (data);
-    return result;
-}
-
 #ifndef USE_VFS
 #ifdef USE_NETCODE
 #undef USE_NETCODE

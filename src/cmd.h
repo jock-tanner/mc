@@ -48,6 +48,5 @@ void mkdir_panel_cmd (void);
 void edit_panel_cmd (void);
 void view_panel_cmd (void);
 void quick_cd_cmd (void);
-char *get_random_hint (void);
 void source_routing (void);
 #endif /* __CMD_H */

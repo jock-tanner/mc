@@ -36,7 +36,7 @@
 /* "$Id: menu.c,v 1.18 1995/02/21 19:06:48 miguel Exp $" */
 
 extern int is_right;
-int menubar_visible = 1;	/* This is the new default */
+int menubar_visible = 0;	/* always hidden: F9 drops it */
 
 Menu create_menu (char *name, menu_entry *entries, int count)
 {

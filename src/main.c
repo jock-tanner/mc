@@ -2164,24 +2164,9 @@ void xtoolkit_panel_setup ()
 
 void load_hint ()
 {
-    char *hint;
-
-    if (!the_hint->widget.parent)
-	return;
-	
-    if (!message_visible && (!xterm_flag || !xterm_hintbar)){
-        label_set_text (the_hint, 0);
-	return;
-    }
-
-    if ((hint = get_random_hint ())){
-	if (*hint)
-	    set_hintbar (hint);
-	free (hint);
-    } else {
-	set_hintbar ("The Midnight Commander " VERSION
-			" (C) 1995-1997 the Free Software Foundation");
-    }
+    /* no hints: the hint bar is not shown */
+    if (the_hint->widget.parent)
+	label_set_text (the_hint, 0);
 }
 
 static void
