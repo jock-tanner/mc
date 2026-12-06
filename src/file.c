@@ -725,7 +725,11 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
     gid_t src_gid;
 #endif
     char *buf = 0;
+#ifdef MC_STACKETTE
+    int  buf_size = 2*1024;
+#else
     int  buf_size = 8*1024;
+#endif
     int  dest_desc = 0;
     int  source_desc;
     int  n_read;
@@ -985,7 +989,11 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
 	        goto retry_dst_fstat;
 	    goto ret2;
         }
+#ifdef MC_STACKETTE
+        buf_size = 2*1024;
+#else
         buf_size = 8*1024;
+#endif
 
         buf = (char *) xmalloc (buf_size, "copy_file_file");
     }
