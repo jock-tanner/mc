@@ -879,7 +879,6 @@ void swap_panels ()
 {
     Widget tmp;
     Widget *tmp_widget;
-    WPanel panel;
     WPanel *panel1, *panel2;
     int tmp_type;
     
@@ -893,15 +892,19 @@ void swap_panels ()
 #endif
 #endif
 
-#define panelswap(x) panel. x = panel1-> x; panel1-> x = panel2-> x; panel2-> x = panel. x;
+#define panelswap(x) panel-> x = panel1-> x; panel1-> x = panel2-> x; panel2-> x = panel-> x;
 
-#define panelswapstr(e) strcpy (panel. e, panel1-> e); \
+#define panelswapstr(e) strcpy (panel-> e, panel1-> e); \
                         strcpy (panel1-> e, panel2-> e); \
-                        strcpy (panel2-> e, panel. e);
+                        strcpy (panel2-> e, panel-> e);
     panel1 = (WPanel *) panels [0].widget;
     panel2 = (WPanel *) panels [1].widget;
     if (panels [0].type == view_listing && panels [1].type == view_listing) {
         /* Change everything except format/sort/panel_name etc. */
+        WPanel *panel = (WPanel *) malloc (sizeof (WPanel));
+
+        if (!panel)
+            return;
         panelswap (dir);
         panelswap (active);
         panelswapstr (cwd);
@@ -914,6 +917,7 @@ void swap_panels ()
         panelswap (selected);
         panelswap (is_panelized);
         panelswap (dir_stat);
+        free (panel);
 	
         panel1->searching = 0;
         panel2->searching = 0;

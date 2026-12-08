@@ -1563,7 +1563,7 @@ static void create_panels (void)
     int other_index;
     int current_mode;
     int other_mode;
-    char original_dir [1024];
+    char original_dir [MC_MAXPATHLEN];
 
     original_dir [0] = 0;
     

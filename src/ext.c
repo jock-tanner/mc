@@ -286,6 +286,11 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
  * If action == "View" then a parameter is checked in the form of "View:%d",
  * if the value for %d exists, then the viewer is started up at that line number.
  */
+#ifdef MC_STACKETTE
+#define CONTENT_SIZE 512
+#else
+#define CONTENT_SIZE 2048
+#endif
 char *regex_command_title = NULL;
 char *regex_command (char *filename, char *action, char *drops, int *move_dir)
 {
@@ -294,7 +299,7 @@ char *regex_command (char *filename, char *action, char *drops, int *move_dir)
     char *buffer;
     int  file_len = strlen (filename);
     int found = 0;
-    char content_string [2048];
+    char content_string [CONTENT_SIZE];
     int content_shift = 0;
     char *to_return = NULL;
     int old_patterns;
@@ -435,7 +440,7 @@ file as an example of how to write it.\n\
 	    	    
 	    	        free (command);
 	    	        if (f != NULL) {
-	    	            hasread = (fgets (content_string, 2047, f) 
+	    	            hasread = (fgets (content_string, CONTENT_SIZE - 1, f) 
 	    	                != NULL);
 	    	    	    if (!hasread)
 	    	    	        content_string [0] = 0;
@@ -466,7 +471,7 @@ file as an example of how to write it.\n\
 			    if (pipehandle != -1) {
 	    	                int i;
 	    	                while ((i = read (pipehandle, content_string 
-	    	                     + hasread, 2047 - hasread)) > 0)
+	    	                     + hasread, CONTENT_SIZE - 1 - hasread)) > 0)
 	    	                    hasread += i;
 	    	    	        mc_doublepclose (pipehandle, p);
 	    	    	        content_string [hasread] = 0;

@@ -33,7 +33,11 @@
 #include "profile.h"
 
 #define INIFILE "xxx.ini"
+#ifdef MC_STACKETTE
+#define STRSIZE 512
+#else
 #define STRSIZE 4096
+#endif
 #define overflow (next == &CharBuffer [STRSIZE-1])
 
 enum { FirstBrace, OnSecHeader, IgnoreToEOL, KeyDef, KeyDefOnKey, KeyValue };

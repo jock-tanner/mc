@@ -334,7 +334,11 @@ void query_set_sel (int new_sel)
 Dlg_head *message (int error, char *header, char *text, ...)
 {
     va_list  args;
+#ifdef MC_STACKETTE
+    char     buffer [1024];
+#else
     char     buffer [4096];
+#endif
     Dlg_head *d;
 
     /* Setup the display information */

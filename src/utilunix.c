@@ -264,9 +264,19 @@ set_nonblocking (int fd)
     return fcntl (fd, F_SETFL, val) != -1;
 }
 
+#ifdef MC_STACKETTE
+#define DP_BUFSIZE 512
+#else
+#define DP_BUFSIZE 8192
+#endif
+
 /* Pipes are guaranteed to be able to hold at least 4096 bytes */
 /* More than that would be unportable */
+#ifdef MC_STACKETTE
+#define MAX_PIPE_SIZE 512	/* the messages are shown in a dialog anyway */
+#else
 #define MAX_PIPE_SIZE 4096
+#endif
 
 static int error_pipe[2];	/* File descriptors of error pipe */
 static int old_error;		/* File descriptor of old standard error */
@@ -416,15 +426,15 @@ int mc_doublepopen (int inhandle, int inlen, pid_t *the_pid, char *command, ...)
 		      }
 	    	default:
 	    	    {
-	    	    	char buffer [8192];
+	    	    	char buffer [DP_BUFSIZE];
 	    	    	int i;
 
 	    	    	close (pipe0 [0]);
 	    	    	close (pipe1 [0]);
 	    	    	close (pipe1 [1]);
 	    	    	while ((i = mc_read (inhandle, buffer,
-                                             (inlen == -1 || inlen > 8192) 
-                                             ? 8192 : inlen)) > 0) {
+                                             (inlen == -1 || inlen > DP_BUFSIZE) 
+                                             ? DP_BUFSIZE : inlen)) > 0) {
 	    	    	    write (pipe0 [1], buffer, i);
 	    	    	    if (inlen != -1) {
 			        inlen -= i;

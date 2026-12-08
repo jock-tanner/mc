@@ -182,9 +182,15 @@ static int point_visible (int col_too)
 		   && (This_Col < Start_Col + Screen_Cols))));
 }
    
+#ifdef MC_STACKETTE
+#define SMG_PBUF 300
+#else
+#define SMG_PBUF 1000
+#endif
+
 void SLsmg_printf (char *fmt, ...)
 {
-   char p[1000];
+   char p[SMG_PBUF];
    va_list ap;
 
    va_start(ap, fmt);
@@ -885,7 +891,7 @@ SLang_Char_Type SLsmg_char_at (void)
 
 void SLsmg_vprintf (char *fmt, va_list ap)
 {
-   char p[1000];
+   char p[SMG_PBUF];
    
    (void) vsprintf(p, fmt, ap);
    
