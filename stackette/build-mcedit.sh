@@ -42,6 +42,7 @@ $CC -DREGEX_MALLOC -c.s -o s/regex.s $H/src/regex.c 2>/dev/null
 for b in $(for f in $ROOT; do basename $f; done) ${PROG}_main shim; do
 	$ACK -mstackette -c.o -o o/$b.o s/$b.s
 done
+python3 $H/stackette/dropdead.py s/*.s
 FILES=$(for f in $SRC; do b=$(basename $f); case $b in ${PROG}_main|shim) ;; *) echo s/$b.s;; esac; done)
 OVG=$(python3 $T/ovlpack.py -A $ACKDIR $FILES s/regex.s)
 python3 $T/ovlprep.py ${DPG:+--dpg $DPG} -o p -t p/ovl_thunks.s $OVG
