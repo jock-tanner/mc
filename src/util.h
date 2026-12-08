@@ -7,7 +7,9 @@
 /* String managing functions */
 
 #if defined(SCO_FLAVOR) && defined(__GNUC__)
+#ifndef HEAPDBG
 extern char* strdup(const char*);
+#endif
 #endif
 
 int is_printable (int c);
@@ -44,7 +46,12 @@ char *x_basename (char *s);
 extern int align_extensions;
 #ifndef HAVE_MAD
 void *do_xmalloc (int);
+#ifdef HEAPDBG
+#define xmalloc(a,b) hd_xmalloc (a, hd_file)
+void *hd_xmalloc (int, char *);
+#else
 #define xmalloc(a,b) do_xmalloc (a)
+#endif
 #endif
 
 /* Profile managing functions */

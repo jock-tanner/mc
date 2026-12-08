@@ -2707,6 +2707,9 @@ int main (int argc, char *argv [])
 #endif
 #ifdef MC_STACKETTE
     dpg_init (argv [0]);
+#ifdef HEAPDBG
+    atexit (hd_dump);
+#endif
 #endif
     vfs_init ();
 

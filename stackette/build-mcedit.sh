@@ -13,12 +13,13 @@ PLAT=$ACKDIR/share/ack/stackette
 ACK=$ACKDIR/bin/ack
 export ACKDIR
 rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
-CC="$ACK -mstackette -O -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
+CC="$ACK -mstackette -O -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE $HEAPDBG -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
 # printf and scanf without floating point
 for f in doprnt doscan; do
 	$ACK -mstackette -O -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
 done
 PROG=${PROG:-mcedit}
+HD=; [ -n "$HEAPDBG" ] && HD=stackette/heapdbg
 COMMON="src/widget src/dlg src/dialog src/wtools
 src/menu src/key src/color src/util src/utilunix src/profile src/win src/complete src/background src/fsusage
 src/mountlist slang/sldisply slang/slerr slang/slgetkey src/slint slang/slsmg slang/sltermin slang/sltoken
@@ -26,7 +27,7 @@ slang/slutty src/terms stackette/shim"
 case $PROG in
 mcedit) SRC="edit/edit edit/editcmd edit/editdraw edit/editmenu edit/editwidget $COMMON stackette/mcedit_main";;
 mcview) SRC="src/view $COMMON stackette/mcview_main";;
-mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command src/dir src/dirhist src/file src/layout src/screen src/option src/setup src/user src/tree src/ext src/subshell src/mouse src/view $COMMON stackette/mc_main";;
+mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command src/dir src/dirhist src/file src/layout src/screen src/option src/setup src/user src/tree src/ext src/subshell src/mouse src/view $COMMON stackette/mc_main $HD";;
 esac
 ROOT="slang/slmemcpy slang/slmemset"
 DPG=
@@ -36,7 +37,7 @@ for f in $SRC $ROOT; do
 	d=
 	case $f in edit/*) d=-DMIDNIGHT;; stackette/mcedit_main) d=-DMIDNIGHT;;
 	stackette/mcview_main) d=-DMIDNIGHT;; esac
-	$CC $d -c.s -o s/$b.s $H/$f.c 2>$b.err || { echo "FAIL $f"; head -3 $b.err; exit 1; }
+	$CC $d ${HEAPDBG:+-DHD_NAME=$b} -c.s -o s/$b.s $H/$f.c 2>$b.err || { echo "FAIL $f"; head -3 $b.err; exit 1; }
 done
 $CC -DREGEX_MALLOC -c.s -o s/regex.s $H/src/regex.c 2>/dev/null
 for b in $(for f in $ROOT; do basename $f; done) ${PROG}_main shim; do

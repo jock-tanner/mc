@@ -16,6 +16,7 @@
 
 int _winmap (unsigned slot, unsigned page, unsigned n);
 
+int dpg_spare = -1;
 static int stk[4];
 static int sp;
 
@@ -73,7 +74,7 @@ void dpg_init (char *argv0)
     t = malloc (PAGE);
     if (n <= 0 || t == 0)
 	return;
-    m.m1_i1 = n;
+    m.m1_i1 = n + 1;
     m.m1_i2 = 1;
     m.m1_p1 = (char *) 0;
     if (_syscall (MM, POOL, &m) < 0)
@@ -86,6 +87,7 @@ void dpg_init (char *argv0)
 	    *p++ = *q++;
     }
     _winmap (0, WIN_OWN, 1);
+    dpg_spare = n;
     close (fd);
     free (t);
 }

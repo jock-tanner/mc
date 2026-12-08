@@ -402,3 +402,6 @@ typedef unsigned short umode_t;
 #define LIBDIR "/usr/lib/mc/"
 #include "inc/mcport.h"
 #define MC_STACKETTE 1
+#ifdef HEAPDBG
+#include "heapdbg.h"
+#endif

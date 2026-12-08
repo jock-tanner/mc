@@ -13,6 +13,19 @@
 #include "slang.h"
 #include "_slang.h"
 
+#ifdef MC_STACKETTE
+/* The copy of the screen that the terminal has (the old rows) is 4 KiB, a page
+   of the pool that is shown in the first page of the data space only while the
+   screen is refreshed; the rows are at the addresses 2 and up there. */
+#include "dpg.h"
+static int Old_In_Window;
+#define OLD_ENTER() do { if (Old_In_Window) dpg_enter (dpg_spare); } while (0)
+#define OLD_LEAVE() do { if (Old_In_Window) dpg_leave (); } while (0)
+#else
+#define OLD_ENTER()
+#define OLD_LEAVE()
+#endif
+
 typedef struct Screen_Type
   {
      int n;                    /* number of chars written last time */
@@ -674,7 +687,7 @@ static void try_scroll (void)
 	
 static int Smg_Inited;
 
-void SLsmg_refresh (void)
+static void refresh_1 (void)
 {
    int i;
    
@@ -735,6 +748,13 @@ void SLsmg_refresh (void)
    if (point_visible (1)) SLtt_goto_rc (This_Row - Start_Row, This_Col - Start_Col);
    SLtt_flush_output ();
    Cls_Flag = 0;
+}
+
+void SLsmg_refresh (void)
+{
+   OLD_ENTER ();
+   refresh_1 ();
+   OLD_LEAVE ();
 }
 
 static int compute_clip (int row, int n, int box_start, int box_end,
@@ -840,11 +860,23 @@ int SLsmg_init_smg (void)
    init_alt_char_set ();
 #endif
    len = Screen_Cols + 3;
+#ifdef MC_STACKETTE
+   Old_In_Window = dpg_spare >= 0
+     && 2 + Screen_Rows * len * sizeof(SLang_Char_Type) <= 4096;
+#endif
+   OLD_ENTER ();
    for (i = 0; i < Screen_Rows; i++)
      {
-	if ((NULL == (old = (SLang_Char_Type *) SLMALLOC (sizeof(SLang_Char_Type) * len)))
+#ifdef MC_STACKETTE
+	if (Old_In_Window)
+	  old = (SLang_Char_Type *) (2 + i * len * sizeof(SLang_Char_Type));
+	else
+#endif
+	old = (SLang_Char_Type *) SLMALLOC (sizeof(SLang_Char_Type) * len);
+	if ((NULL == old)
 	    || ((NULL == (neew = (SLang_Char_Type *) SLMALLOC (sizeof(SLang_Char_Type) * len)))))
 	  {
+	     OLD_LEAVE ();
 	     SLang_Error = SL_MALLOC_ERROR;
 	     return 0;
 	  }
@@ -858,6 +890,7 @@ int SLsmg_init_smg (void)
 	SL_Screen[i].new_hash = SL_Screen[i].old_hash =  Blank_Hash;
 #endif
      }
+   OLD_LEAVE ();
    Smg_Inited = 1;
    return 1;
 }
@@ -870,6 +903,9 @@ void SLsmg_reset_smg (void)
    if (Smg_Inited == 0) return;
    for (i = 0; i < Screen_Rows; i++)
      {
+#ifdef MC_STACKETTE
+	if (Old_In_Window) SL_Screen[i].old = NULL;
+#endif
 	if (SL_Screen[i].old != NULL) SLFREE (SL_Screen[i].old);
 	if (SL_Screen[i].neew != NULL) SLFREE (SL_Screen[i].neew);
 	SL_Screen[i].old = SL_Screen[i].neew = NULL;
