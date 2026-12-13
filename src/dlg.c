@@ -654,7 +654,7 @@ static INLINE int dlg_mouse_event (Dlg_head *h, Gpm_Event *event)
 {
     Widget_Item *item;
     Widget_Item *starting_widget = h->current;
-    Gpm_Event   new_event;
+    static Gpm_Event   new_event;
     int x = event->x;
     int y = event->y;
     int ret_value;
@@ -784,7 +784,7 @@ void run_dlg (Dlg_head *h)
 {
 #ifndef HAVE_X
     int d_key;
-    Gpm_Event event;
+    static Gpm_Event event;
 #endif
     
     init_dlg (h);

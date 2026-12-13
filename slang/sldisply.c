@@ -289,7 +289,11 @@ void SLtt_putchar(char ch)
      {
 	*Output_Bufferp++ = (unsigned char) ch;
      }
-   else tt_write (&ch, 1);
+   else {
+      static char chbuf;
+      chbuf = (char) ch;
+      tt_write (&chbuf, 1);
+   }
 }
 
 /* this is supposed to be fast--- also handles 
@@ -409,7 +413,7 @@ static int tt_sprintf(char *buf, char *fmt, int x, int y)
 
 static void tt_printf(char *fmt, int x, int y)
 {
-   char buf[256];
+   static char buf[256];
    int n;
    if (fmt == NULL) return;
    n = tt_sprintf(buf, fmt, x, y);
@@ -449,7 +453,7 @@ void SLtt_goto_rc(int r, int c)
 {
    char *s = NULL;
    int n;
-   char buf[6];
+   static char buf[6];
    
    if (c < 0)
      {
@@ -546,7 +550,7 @@ void SLtt_erase_line (void)
 void SLtt_delete_nlines (int n)
 {
    int r1, curs;
-   char buf[132];
+   static char buf[132];
    if (!n) return;
    SLtt_normal_video ();
    if (Del_N_Lines_Str != NULL) tt_printf(Del_N_Lines_Str,n, 0);
@@ -934,7 +938,8 @@ static char *SLtt_Unicode_UTF (unsigned short ch, char *p)
 
 static void send_attr_str(SLang_Char_Type *s)
 {
-   unsigned char out[256], *p;
+   static unsigned char out[256];
+   unsigned char *p;
 #ifdef linux_unicode
    unsigned char *q;
    unsigned short ch;
@@ -1026,7 +1031,7 @@ static void send_attr_str(SLang_Char_Type *s)
 
 static void forward_cursor (int n, int row)
 {
-   char buf[30];
+   static char buf[30];
    
    
    if (n <= 4) 
@@ -1054,7 +1059,7 @@ static void forward_cursor (int n, int row)
 void SLtt_smart_puts(SLang_Char_Type *neww, SLang_Char_Type *oldd, int len, int row)
 {
    register SLang_Char_Type *p, *q, *qmax, *pmax, *buf;
-   SLang_Char_Type buffer[256];
+   static SLang_Char_Type buffer[256];
    int n_spaces;
    SLang_Char_Type *space_match, *last_buffered_match;
    

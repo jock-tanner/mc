@@ -99,7 +99,7 @@ void CEditMenuKey (KeySym i, int state)
 void edit_wrap_cmd()
 {
     char *f;
-    char s[12];
+    static char s[12];
     sprintf (s, "%d", option_word_wrap_line_length);
     f = input_dialog (" Word wrap ", " Enter line length, 0 for off: ", s);
     if (f) {

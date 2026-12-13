@@ -301,7 +301,7 @@ void open_error_pipe (void)
 void close_error_pipe (int error, char *text)
 {
     char *title;
-    char msg[MAX_PIPE_SIZE];
+    static char msg[MAX_PIPE_SIZE];
     int len = 0;
 
     if (error)
@@ -336,13 +336,13 @@ void close_error_pipe (int error, char *text)
  */
 void check_error_pipe (void)
 {
-    char error[MAX_PIPE_SIZE];
+    static char error[MAX_PIPE_SIZE];
     int len = 0;
     if (old_error >= 0){
 	while (len < MAX_PIPE_SIZE)
 	{
-            fd_set select_set;
-            struct timeval timeout;
+            static fd_set select_set;
+            static struct timeval timeout;
             FD_ZERO (&select_set);
             FD_SET (error_pipe[0], &select_set);
             timeout.tv_sec = 0;
@@ -400,7 +400,7 @@ int mc_doublepopen (int inhandle, int inlen, pid_t *the_pid, char *command, ...)
 		    {
 #define MAXARGS 16
 		        int argno;
-			char *args[MAXARGS];
+			static char *args[MAXARGS];
 			va_list ap;
 			int nulldevice;
 
@@ -644,7 +644,7 @@ void my_statfs (struct my_statfs *myfs_stats, char *path)
 #ifndef NO_INFOMOUNT
     struct mount_entry *entry = NULL;
     struct mount_entry *temp = mount_list;
-    struct fs_usage fs_use;
+    static struct fs_usage fs_use;
 
     while (temp){
 	i = strlen (temp->me_mountdir);

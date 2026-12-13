@@ -393,11 +393,15 @@ static void edit_draw_this_line (WEdit * edit, long b, long row, long start_col,
 {
     static unsigned short line[MAX_LINE_LEN];
     unsigned short *p = line;
-    long m1 = 0, m2 = 0, q;
+    static long m1;
+    static long m2;
+    long q;
     int col, start_col_real;
     unsigned int c;
     int i;
 
+    m1 = 0;
+    m2 = 0;
 #ifndef MIDNIGHT
     if (!translation_table)
 	translation_table = basic_translation;

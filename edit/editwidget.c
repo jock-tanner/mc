@@ -605,7 +605,7 @@ int menubar_event (Gpm_Event * event, WMenu * menubar);		/* menu.c */
 
 int edit_mouse_event (Gpm_Event * event, void *x)
 {
-    int result;
+    static int result;
     if (edit_event ((WEdit *) x, event, &result))
 	return result;
     else
@@ -618,7 +618,7 @@ int edit (const char *_file)
 {
     static int made_directory = 0;
     int framed = 0;
-    int midnight_colors[4];
+    static int midnight_colors[4];
     char *text = 0;
 
 #ifndef MC_STACKETTE
@@ -770,7 +770,7 @@ void edit_adjust_size (Dlg_head * h)
     WEdit *edit;
     WButtonBar *edit_bar;
 
-    edit = (WEdit *) find_widget_type (h, edit_callback);
+    edit = (WEdit *) find_widget_type (h, (callback_fn) edit_callback);
     edit_bar = (WButtonBar *) edit->widget.parent->current->next->widget;
     widget_set_size (&edit->widget, 0, 0, LINES - 1, COLS);
     widget_set_size (&edit_bar->widget, LINES - 1, 0, 1, COLS);
@@ -811,7 +811,8 @@ static int edit_callback (Dlg_head * h, WEdit * e, int msg, int par)
 	Cedit_update_screen (e);
 	return 1;
     case WIDGET_KEY:{
-	    int cmd, ch;
+	    static int cmd;
+	    static int ch;
 	    if (edit_drop_hotkey_menu (e, par))		/* first check alt-f, alt-e, alt-s, etc for drop menus */
 		return 1;
 	    if (!edit_translate_key (e, 0, par, get_key_state (), &cmd, &ch))

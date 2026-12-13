@@ -65,13 +65,15 @@ void SLang_buffer_keystring (unsigned char *s, int n)
 
 void SLang_ungetkey (unsigned char ch)
 {
-   SLang_ungetkey_string(&ch, 1);
+   static unsigned char chbuf;
+   chbuf = ch;
+   SLang_ungetkey_string(&chbuf, 1);
 }
 
 int SLang_input_pending (int tsecs)
 {
    int n;
-   unsigned char c;
+   static unsigned char c;
    if (SLang_Input_Buffer_Len) return SLang_Input_Buffer_Len;
    
    n = SLsys_input_pending (tsecs);

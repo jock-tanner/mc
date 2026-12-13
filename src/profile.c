@@ -83,7 +83,7 @@ static TSecHeader *load (char *file)
     FILE *f;
     int state;
     TSecHeader *SecHeader = 0;
-    char CharBuffer [STRSIZE];
+    static char CharBuffer [STRSIZE];
     char *next = "";		/* Not needed */
     int c;
     
@@ -195,7 +195,7 @@ char *GetSetProfileChar (int set, char *AppName, char *KeyName,
 {
     
     TProfile   *New;
-    TSecHeader *section;
+    static TSecHeader *section;
     TKeys      *key;
 
     if (!is_loaded (FileName, &section)){
@@ -415,7 +415,7 @@ void free_profiles (void)
 void *profile_init_iterator (char *appname, char *file)
 {
     TProfile   *New;
-    TSecHeader *section;
+    static TSecHeader *section;
     
     if (!is_loaded (file, &section)){
 	New = (TProfile *) xmalloc (sizeof (TProfile), "GetSetProfile");
@@ -448,7 +448,7 @@ void *profile_iterator_next (void *s, char **key, char **value)
 
 void profile_clean_section (char *appname, char *file)
 {
-    TSecHeader *section;
+    static TSecHeader *section;
 
     /* We assume the user has called one of the other initialization funcs */
     if (!is_loaded (file, &section)){
@@ -467,7 +467,7 @@ void profile_clean_section (char *appname, char *file)
 
 int profile_has_section (char *section_name, char *profile)
 {
-    TSecHeader *section;
+    static TSecHeader *section;
 
     /* We assume the user has called one of the other initialization funcs */
     if (!is_loaded (profile, &section)){

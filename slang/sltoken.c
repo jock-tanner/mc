@@ -121,7 +121,7 @@ char *SLexpand_escaped_char(char *p, char *ch)
 void SLexpand_escaped_string (register char *s, register char *t, 
 			      register char *tmax)
 {
-   char ch;
+   static char ch;
    
    while (t < tmax)
      {
@@ -140,7 +140,7 @@ int SLang_extract_token (char **linep, char *word_parm, int byte_comp)
 {
    register char ch, *line, *word = word_parm;
    int string;
-   char ch1;
+   static char ch1;
    char *word_max;
    
    word_max = word + 250;

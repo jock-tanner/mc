@@ -470,7 +470,7 @@ int get_key_code (int no_delay)
         if (c == ERR) {
             if (this != NULL && parent != NULL && 
                 parent->action == MCKEY_ESCAPE && old_esc_mode) {
-                struct timeval current, timeout;
+                static struct timeval current, timeout;
                 
                 if (esctime.tv_sec == -1)
                     return ERR;
@@ -597,7 +597,7 @@ int get_key_code (int no_delay)
 /* If set timeout is set, then we wait 0.1 seconds, else, we block */
 void try_channels (int set_timeout)
 {
-    struct timeval timeout;
+    static struct timeval timeout;
     static fd_set select_set;
     struct timeval *timeptr;
     int v;
@@ -668,7 +668,7 @@ int get_event (Gpm_Event *event, int redo_event)
 #ifdef HAVE_LIBGPM
     static Gpm_Event ev;		/* Mouse event */
 #endif
-    struct timeval timeout;
+    static struct timeval timeout;
     struct timeval *time_addr = NULL;
     static int dirty = 3;
 
@@ -801,7 +801,7 @@ int mi_getch ()
     /* FIXME: XView requires this routine to work with quote */
 #endif /* HAVE_TK */
 #else
-    Gpm_Event ev;
+    static Gpm_Event ev;
     int       key;
     
     while ((key = get_event (&ev, 0)) == 0)
@@ -812,9 +812,9 @@ int mi_getch ()
 
 int xgetch_second (void)
 {
-    fd_set Read_FD_Set;
+    static fd_set Read_FD_Set;
     int c;
-    struct timeval timeout;
+    static struct timeval timeout;
 
     timeout.tv_sec = ESCMODE_TIMEOUT / 1000000;
     timeout.tv_usec = ESCMODE_TIMEOUT % 1000000;
@@ -858,12 +858,12 @@ char *learn_key (void)
 /* LEARN_TIMEOUT in usec */
 #define LEARN_TIMEOUT 200000
 
-    fd_set Read_FD_Set;
-    struct timeval endtime;
-    struct timeval timeout;
+    static fd_set Read_FD_Set;
+    static struct timeval endtime;
+    static struct timeval timeout;
     int c = xgetch ();
-    char buffer [256];
-    char *p = buffer;
+    static char buffer [256];
+    static char *p = buffer;
     
     while (c == ERR)
         c = xgetch (); /* Sanity check, should be unnecessary */
@@ -915,8 +915,8 @@ int is_idle (void)
     /* Check for incoming key presses     *
      * If there are any we say we're busy */
 
-    fd_set select_set;
-    struct timeval timeout;
+    static fd_set select_set;
+    static struct timeval timeout;
     FD_ZERO (&select_set);
     FD_SET (0, &select_set);
     timeout.tv_sec = 0;

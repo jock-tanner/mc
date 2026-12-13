@@ -95,7 +95,7 @@ static int tcap_getent (char *, Terminfo_Type *);
 static FILE *open_terminfo (char *file, Terminfo_Type *h)
 {
    FILE *fp;
-   unsigned char buf[12];
+   static unsigned char buf[12];
    
    fp = fopen (file, "rb");
    if (fp == NULL) return NULL;
@@ -227,7 +227,7 @@ char *SLtt_tigetent (char *term)
    char *tidir; 
    int i;
    FILE *fp = NULL;
-   char file[256];
+   static char file[256];
    Terminfo_Type *ti;
 
    if (term == NULL) return NULL;

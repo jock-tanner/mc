@@ -139,9 +139,12 @@ static void get_two_colors (char **cpp, struct colorpair *colorpairp)
     get_color (cpp, &colorpairp->bg);
 }
 
-void configure_colors_string (char *color_string)
+void configure_colors_string (char *color_string0)
 {
     int  i;
+    static char *color_string;
+
+    color_string = color_string0;
     
     while (color_string && *color_string){
 	while (*color_string == ' ' || *color_string == '\t')

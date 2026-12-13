@@ -203,7 +203,7 @@ static int point_visible (int col_too)
 
 void SLsmg_printf (char *fmt, ...)
 {
-   char p[SMG_PBUF];
+   static char p[SMG_PBUF];
    va_list ap;
 
    va_start(ap, fmt);
@@ -221,7 +221,9 @@ void SLsmg_write_string (char *str)
 void SLsmg_write_nstring (char *str, int n)
 {
    int width;
-   char blank = ' ';
+   static char blank;
+
+   blank = ' ';
    if (str == NULL) width = 0;
    else 
      {
@@ -442,7 +444,9 @@ void SLsmg_write_unicode (unsigned short ch)
 
 void SLsmg_write_char (char ch)
 {
-   SLsmg_write_nchars (&ch, 1);
+   static char chbuf;
+   chbuf = ch;
+   SLsmg_write_nchars (&chbuf, 1);
 }
 
 static int Cls_Flag;
@@ -777,7 +781,8 @@ static int compute_clip (int row, int n, int box_start, int box_end,
 void SLsmg_touch_lines (int row, int n)
 {
    int i;
-   int r1, r2;
+   static int r1;
+   static int r2;
    
    if (0 == compute_clip (row, n, Start_Row, Start_Row + Screen_Rows, &r1, &r2))
      return;
@@ -927,7 +932,7 @@ SLang_Char_Type SLsmg_char_at (void)
 
 void SLsmg_vprintf (char *fmt, va_list ap)
 {
-   char p[SMG_PBUF];
+   static char p[SMG_PBUF];
    
    (void) vsprintf(p, fmt, ap);
    
@@ -1002,7 +1007,8 @@ void SLsmg_draw_hline (int n)
 {
    static unsigned char hbuf[16];
    int count;
-   int cmin, cmax;
+   static int cmin;
+   static int cmax;
    int final_col = This_Col + n;
    int tac = This_Alt_Char;
    
@@ -1084,7 +1090,8 @@ void SLsmg_draw_vline (int n)
    unsigned char ch = SLSMG_VLINE_CHAR;
    int tac = This_Alt_Char;
    int c = This_Col;   
-   int rmin, rmax;
+   static int rmin;
+   static int rmax;
    int final_row = This_Row + n;
 
    if (((c < Start_Col) || (c >= Start_Col + Screen_Cols)) ||

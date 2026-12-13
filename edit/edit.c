@@ -26,12 +26,8 @@
 #include <fcntl.h>
 #include <sys\stat.h>
 #endif
+#include <time.h>
 #include "edit.h"
-
-#ifdef SCO_FLAVOR
-#	include <sys/timeb.h>
-#	include <time.h>	/* for ctime() */
-#endif /* SCO_FLAVOR */
 
 /* here's a quick sketch of the layout: (don't run this through indent.)
 
@@ -1075,7 +1071,9 @@ void edit_push_markers (WEdit * edit)
 /* return -1 on nothing to store or error, zero otherwise */
 void edit_get_selection (WEdit * edit)
 {
-    long start_mark, end_mark, i;
+    static long start_mark;
+    static long end_mark;
+    long i;
     if (eval_marks (edit, &start_mark, &end_mark)) {
 	if (selection.text)
 	    free (selection.text);
@@ -1750,9 +1748,9 @@ int edit_execute_command (WEdit * edit, int command, int char_for_insertion)
 	break;
 
     case CK_Date:{
-	    time_t t;
+	    static time_t t;
 	    time (&t);
-	    edit_printf (edit, ctime (&t));
+	    edit_printf (edit, (char *) ctime (&t));
 	    edit->force |= REDRAW_PAGE;
 	    break;
 	}
@@ -1771,9 +1769,9 @@ int edit_execute_command (WEdit * edit, int command, int char_for_insertion)
 	edit_block_process_cmd (edit, shell_cmd[command - 1000], 1);
     }
     if (command > CK_Macro (0) && command <= CK_Last_Macro) {	/* a macro command */
-	int s[2];
-	struct macro m[MAX_MACRO_LENGTH];
-	int nm;
+	static int s[2];
+	static struct macro m[MAX_MACRO_LENGTH];
+	static int nm;
 	s[0] = command - 2000;
 	s[1] = 0;
 	if ((result = edit_load_macro_cmd (edit, m, &nm, s)))

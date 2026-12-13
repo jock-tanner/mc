@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPC="-Vk -D_ADDRSPACE" STKSPACE=0x4000 builds the variant for the two address
+# spaces (the stack space of its own), see ADDRSPACE.md.
 # Builds mcedit for Stackette on the host with overlays:
 #   ACKDIR=.../staging MINIX=.../minix OUT=lib-dir sh stackette/build-mcedit.sh /tmp/mcedit.w
 # the work directory gets the sources as .s (o/ for the root files), p/ the
@@ -13,12 +15,13 @@ PLAT=$ACKDIR/share/ack/stackette
 ACK=$ACKDIR/bin/ack
 export ACKDIR
 rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
-CC="$ACK -mstackette -O -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE $HEAPDBG -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
+CC="$ACK -mstackette -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE $HEAPDBG -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
 # printf and scanf without floating point
 for f in doprnt doscan; do
-	$ACK -mstackette -O -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
+	$ACK -mstackette -O $SPC -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
 done
 PROG=${PROG:-mcedit}
+if [ -n "$STKSPACE" ]; then HEAP=${HEAP:-0x4a00}; else HEAP=${HEAP:-0x5a00}; fi
 HD=; [ -n "$HEAPDBG" ] && HD=stackette/heapdbg
 COMMON="src/widget src/dlg src/dialog src/wtools
 src/menu src/key src/color src/util src/utilunix src/profile src/win src/complete src/background src/fsusage
@@ -31,7 +34,7 @@ mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command sr
 esac
 ROOT="slang/slmemcpy slang/slmemset"
 DPG=
-if [ $PROG = mc ]; then ROOT="$ROOT stackette/dpg"; DPG=chmod,chown,achown,find+file; fi
+if [ $PROG = mc ]; then ROOT="$ROOT stackette/dpg"; DPG=chmod,chown,achown,find+file; else ROOT="$ROOT stackette/dpgstub"; fi
 for f in $SRC $ROOT; do
 	b=$(basename $f)
 	d=
@@ -61,5 +64,5 @@ i=0
 while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((5 + i)):2 -b$((5 + i)):0xc000"; i=$((i + 1)); done
 $ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:$rom0 -o $PROG.out $OUT/crtso.o o/*.o \
 	nf/doprnt.o nf/doscan.o $OUT/libsys.a $OUT/libc.a $OUT/libm.a $PLAT/libfp.a $PLAT/libem.a $PLAT/libend.a
-python3 $T/ack2minix.py $PROG.out -o $PROG --stack ${STACK:-0x1000} --heap ${HEAP:-0x5a00}
+python3 $T/ack2minix.py $PROG.out -o $PROG ${STKSPACE:+--stkspace $STKSPACE} --stack ${STACK:-0x1000} --heap $HEAP
 chmod 755 $PROG

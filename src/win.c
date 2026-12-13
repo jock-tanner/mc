@@ -66,7 +66,7 @@ void sprint_bytesize (char *buffer, int size, int scale)
 
 void print_bytesize (int size, int scale)
 {
-    char buffer [10];
+    static char buffer [10];
     
     sprint_bytesize (buffer, size, scale);
     printw (buffer);

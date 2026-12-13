@@ -357,8 +357,9 @@ char *convert_pattern (char *pattern, int match_type, int do_group)
 {
     char *s, *d;
     static char new_pattern [100];
-    int was_wildcard = 0;
+    static int was_wildcard;
 
+    was_wildcard = 0;
     if (easy_patterns){
 	d = new_pattern;
 	if (match_type == match_file)
@@ -492,7 +493,7 @@ int get_int (char *file, char *key, int def)
 
 int set_int (char *file, char *key, int value)
 {
-    char buffer [6];
+    static char buffer [6];
 
     sprintf (buffer,  "%d", value);
     return WritePrivateProfileString (app_text, key, buffer, file);
@@ -888,17 +889,22 @@ void add_hook (Hook **hook_list, void (*hook_fn)(void *), void *data)
 
 void execute_hooks (Hook *hook_list)
 {
-    Hook *new_hook = 0;
+    Hook *new_hook;
     Hook *p;
+    Hook *holder = xmalloc (sizeof (Hook), "execute_hooks");
+    Hook **nh = &holder->next;
+
+    *nh = 0;
 
     /* We copy the hook list first so tahat we let the hook
      * function call delete_hook
      */
     
     while (hook_list){
-	add_hook (&new_hook, hook_list->hook_fn, hook_list->hook_data);
+	add_hook (nh, hook_list->hook_fn, hook_list->hook_data);
 	hook_list = hook_list->next;
     }
+    new_hook = *nh;
     p = new_hook;
     
     while (new_hook){
@@ -911,11 +917,13 @@ void execute_hooks (Hook *hook_list)
 	hook_list = hook_list->next;
 	free (p);
     }
+    free (holder);
 }
 
 void delete_hook (Hook **hook_list, void (*hook_fn)(void *))
 {
-    Hook *current, *new_list, *next;
+    Hook *current, *next;
+    static Hook *new_list;
 
     new_list = 0;
     

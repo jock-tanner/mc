@@ -5289,8 +5289,8 @@ regexec (preg, string, nmatch, pmatch, eflags)
     int eflags;
 {
   int ret;
-  struct re_registers regs;
-  regex_t private_preg;
+  static struct re_registers regs;
+  static regex_t private_preg;
   int len = strlen (string);
   boolean want_reg_info = !preg->no_sub && nmatch > 0;
 

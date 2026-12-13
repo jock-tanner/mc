@@ -171,7 +171,7 @@ static char *gmem[1];
 
 struct passwd *getpwent (void)
 {
-    char *f[7];
+    static char *f[7];
 
     if (!rdline (&pr, "/etc/passwd", pl, sizeof (pl)))
         return 0;
@@ -213,7 +213,7 @@ struct passwd *getpwnam (const char *n)
 
 struct group *getgrent (void)
 {
-    char *f[4];
+    static char *f[4];
 
     if (!rdline (&pr, "/etc/group", pl, sizeof (pl)))
         return 0;

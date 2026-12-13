@@ -200,7 +200,8 @@ int query_dialog (char *header, char *text, int flags, int count, ...)
     int i;
     int result = -1;
     int xpos, ypos;
-    int cols, lines;
+    int cols;
+    static int lines;
     char *cur_name;
     static int query_colors [4];
     static struct text_struct pass;
@@ -335,9 +336,9 @@ Dlg_head *message (int error, char *header, char *text, ...)
 {
     va_list  args;
 #ifdef MC_STACKETTE
-    char     buffer [1024];
+    static char     buffer [1024];
 #else
-    char     buffer [4096];
+    static char     buffer [4096];
 #endif
     Dlg_head *d;
 
@@ -568,8 +569,8 @@ int quick_dialog (QuickDialog *qd)
 #define INPUT_INDEX 2
 char *real_input_dialog_help (char *header, char *text, char *help, char *def_text)
 {
-    QuickDialog Quick_input;
-    QuickWidget quick_widgets [] = {
+    static QuickDialog Quick_input;
+    static QuickWidget quick_widgets [] = {
     { quick_button, 6, 10, 1, 0, "[ Cancel ]", 'c', 2, B_CANCEL, 0, 0,
 	  XV_WLAY_DONTCARE, "button-cancel" },
     { quick_button, 3, 10, 1, 0, "[ Ok ]", 'o', 2, B_ENTER, 0, 0,
@@ -577,11 +578,23 @@ char *real_input_dialog_help (char *header, char *text, char *help, char *def_te
     { quick_input,  4, 80, 0, 0, 0, 0, 58, 0, 0, 0, XV_WLAY_BELOWCLOSE, "input" },
     { quick_label,  3, 80, 2, 0, 0, 0, 0, 0, 0, 0, XV_WLAY_DONTCARE, "label" },
     { 0 } };
+
     
     int len;
     int i;
-    int lines;
-    char *my_str;
+    static int lines;
+    static char *my_str;
+
+    {
+	static int qw_inited;
+	static QuickWidget qw_orig[sizeof (quick_widgets) / sizeof (quick_widgets[0])];
+
+	if (!qw_inited) {
+	    memcpy (qw_orig, quick_widgets, sizeof (quick_widgets));
+	    qw_inited = 1;
+	} else
+	    memcpy (quick_widgets, qw_orig, sizeof (quick_widgets));
+    }
     
     len = max (strlen (header), msglen (text, &lines)) + 4;
     len = max (len, 64);
@@ -623,8 +636,8 @@ char *input_dialog (char *header, char *text, char *def_text)
 
 int input_dialog_help_2 (char *header, char *text1, char *text2, char *help, char **r1, char **r2)
 {
-    QuickDialog Quick_input;
-    QuickWidget quick_widgets [] = {
+    static QuickDialog Quick_input;
+    static QuickWidget quick_widgets [] = {
     { quick_button, 6, 10, 4, 0, "[ Cancel ]", 'c', 2, B_CANCEL, 0, 0,
 	  XV_WLAY_DONTCARE, "button-cancel" },
     { quick_button, 3, 10, 4, 0, "[ Ok ]", 'o', 2, B_ENTER, 0, 0,
@@ -634,11 +647,24 @@ int input_dialog_help_2 (char *header, char *text1, char *text2, char *help, cha
     { quick_input,  4, 80, 3, 0, 0, 0, 58, 0, 0, 0, XV_WLAY_BELOWCLOSE, "input-lbl" },
     { quick_label,  3, 80, 2, 0, 0, 0, 0, 0, 0, 0, XV_WLAY_DONTCARE, "label-lbl" },
     { 0 } };
+
     
     int len;
     int i;
-    int lines1, lines2;
-    char *my_str1, *my_str2;
+    static int lines1;
+    static int lines2;
+    static char *my_str1, *my_str2;
+
+    {
+	static int qw_inited;
+	static QuickWidget qw_orig[sizeof (quick_widgets) / sizeof (quick_widgets[0])];
+
+	if (!qw_inited) {
+	    memcpy (qw_orig, quick_widgets, sizeof (quick_widgets));
+	    qw_inited = 1;
+	} else
+	    memcpy (quick_widgets, qw_orig, sizeof (quick_widgets));
+    }
     
     len = max (strlen (header), msglen (text1, &lines1));
     len = max (len, msglen (text2, &lines2)) + 4;

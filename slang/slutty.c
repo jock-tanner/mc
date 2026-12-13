@@ -215,7 +215,7 @@ static fd_set Read_FD_Set;
 
 int SLsys_input_pending(int tsecs)
 {
-   struct timeval wait;
+   static struct timeval wait;
    long usecs, secs;
    int ret;
 #ifdef MC_STACKETTE
@@ -243,7 +243,7 @@ extern int mc_getbyte (int, unsigned char *);
 unsigned int SLsys_getkey (void)
 {
    int count = 10;		       /* number of times to retry if read fails */
-   unsigned char c;
+   static unsigned char c;
    
    while ((SLKeyBoard_Quit == 0)
 	  && !SLsys_input_pending(100));

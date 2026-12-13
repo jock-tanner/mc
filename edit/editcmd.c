@@ -536,7 +536,9 @@ int eval_marks (WEdit * edit, long *start_mark, long *end_mark)
 
 void edit_block_copy_cmd (WEdit * edit)
 {
-    long start_mark, end_mark, current = edit->curs1;
+    static long start_mark;
+    static long end_mark;
+    long current = edit->curs1;
     long count;
     char *copy_buf;
 
@@ -573,7 +575,8 @@ void edit_block_move_cmd (WEdit * edit)
     long count;
     long current;
     char *copy_buf;
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
 
     if (eval_marks (edit, &start_mark, &end_mark))
 	return;
@@ -623,7 +626,8 @@ void edit_block_move_cmd (WEdit * edit)
 int edit_block_delete_cmd (WEdit * edit)
 {
     long count;
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
 
     if (eval_marks (edit, &start_mark, &end_mark)) {
 	start_mark = edit_bol (edit, edit->curs1);
@@ -666,7 +670,7 @@ int edit_block_delete_cmd (WEdit * edit)
 int edit_replace_prompt (WEdit * edit, char *replace_text, int xpos, int ypos)
 {
     if (replace_prompt) {
-	QuickWidget quick_widgets[] =
+	static QuickWidget quick_widgets[] =
 	{
 	    {quick_button, 8, 11, 3, 6, "[ Cancel ]", 'c', 2, B_CANCEL, 0,
 	     0, XV_WLAY_DONTCARE, NULL},
@@ -680,10 +684,22 @@ int edit_replace_prompt (WEdit * edit, char *replace_text, int xpos, int ypos)
 	     0, 0, 0, 0, 0, XV_WLAY_DONTCARE, 0},
 	    {0}};
 
+    {
+	static int qw_inited;
+	static QuickWidget qw_orig[sizeof (quick_widgets) / sizeof (quick_widgets[0])];
+
+	if (!qw_inited) {
+	    memcpy (qw_orig, quick_widgets, sizeof (quick_widgets));
+	    qw_inited = 1;
+	} else
+	    memcpy (quick_widgets, qw_orig, sizeof (quick_widgets));
+    }
+
+
 	quick_widgets[4].text = catstrs (" Replace with: ", replace_text, 0);
 
 	{
-	    QuickDialog Quick_input =
+	    static QuickDialog Quick_input =
 	    {66, 6, 0, 0, " Replace ",
 	     "[Input Line Keys]", "quick_input", 0 /*quick_widgets */ };
 
@@ -701,17 +717,17 @@ int edit_replace_prompt (WEdit * edit, char *replace_text, int xpos, int ypos)
 
 void edit_replace_dialog (WEdit * edit, char **search_text, char **replace_text, char **arg_order)
 {
-    int treplace_scanf = replace_scanf;
-    int treplace_regexp = replace_regexp;
-    int treplace_all = replace_all;
-    int treplace_prompt = replace_prompt;
-    int treplace_whole = replace_whole;
-    int treplace_case = replace_case;
+    static int treplace_scanf;
+    static int treplace_regexp;
+    static int treplace_all;
+    static int treplace_prompt;
+    static int treplace_whole;
+    static int treplace_case;
 
-    char *tsearch_text;
-    char *treplace_text;
-    char *targ_order;
-    QuickWidget quick_widgets[] =
+    static char *tsearch_text;
+    static char *treplace_text;
+    static char *targ_order;
+    static QuickWidget quick_widgets[] =
     {
 	{quick_button, 6, 10, 11, REPLACE_DLG_HEIGHT, "[ Cancel ]", 'c', 2, B_CANCEL, 0,
 	 0, XV_WLAY_DONTCARE, NULL},
@@ -743,6 +759,25 @@ void edit_replace_dialog (WEdit * edit, char **search_text, char **replace_text,
 	 0, XV_WLAY_DONTCARE, 0},
 	{0}};
 
+    {
+	static int qw_inited;
+	static QuickWidget qw_orig[sizeof (quick_widgets) / sizeof (quick_widgets[0])];
+
+	if (!qw_inited) {
+	    memcpy (qw_orig, quick_widgets, sizeof (quick_widgets));
+	    qw_inited = 1;
+	} else
+	    memcpy (quick_widgets, qw_orig, sizeof (quick_widgets));
+    }
+
+    treplace_scanf = replace_scanf;
+    treplace_prompt = replace_prompt;
+    treplace_whole = replace_whole;
+    treplace_case = replace_case;
+    treplace_regexp = replace_regexp;
+    treplace_all = replace_all;
+
+
     quick_widgets[2].result = &treplace_scanf;
     quick_widgets[3].result = &treplace_all;
     quick_widgets[4].result = &treplace_prompt;
@@ -756,7 +791,7 @@ void edit_replace_dialog (WEdit * edit, char **search_text, char **replace_text,
     quick_widgets[12].str_result = &tsearch_text;
     quick_widgets[12].text = *search_text;
     {
-	QuickDialog Quick_input =
+	static QuickDialog Quick_input =
 	{50, REPLACE_DLG_HEIGHT, -1, 0, " Replace ",
 	 "[Input Line Keys]", "quick_input", 0 /*quick_widgets */ };
 
@@ -785,13 +820,13 @@ void edit_replace_dialog (WEdit * edit, char **search_text, char **replace_text,
 
 void edit_search_dialog (WEdit * edit, char **search_text)
 {
-    int treplace_scanf = replace_scanf;
-    int treplace_regexp = replace_regexp;
-    int treplace_whole = replace_whole;
-    int treplace_case = replace_case;
+    static int treplace_scanf;
+    static int treplace_regexp;
+    static int treplace_whole;
+    static int treplace_case;
 
-    char *tsearch_text;
-    QuickWidget quick_widgets[] =
+    static char *tsearch_text;
+    static QuickWidget quick_widgets[] =
     {
 	{quick_button, 6, 10, 6, SEARCH_DLG_HEIGHT, "[ Cancel ]", 'c', 2, B_CANCEL, 0,
 	 0, XV_WLAY_DONTCARE, NULL},
@@ -811,6 +846,23 @@ void edit_search_dialog (WEdit * edit, char **search_text)
 	 0, XV_WLAY_DONTCARE, 0},
 	{0}};
 
+    {
+	static int qw_inited;
+	static QuickWidget qw_orig[sizeof (quick_widgets) / sizeof (quick_widgets[0])];
+
+	if (!qw_inited) {
+	    memcpy (qw_orig, quick_widgets, sizeof (quick_widgets));
+	    qw_inited = 1;
+	} else
+	    memcpy (quick_widgets, qw_orig, sizeof (quick_widgets));
+    }
+
+    treplace_scanf = replace_scanf;
+    treplace_whole = replace_whole;
+    treplace_case = replace_case;
+    treplace_regexp = replace_regexp;
+
+
     quick_widgets[2].result = &treplace_scanf;
     quick_widgets[3].result = &treplace_regexp;
     quick_widgets[4].result = &treplace_whole;
@@ -819,7 +871,7 @@ void edit_search_dialog (WEdit * edit, char **search_text)
     quick_widgets[6].text = *search_text;
 
     {
-	QuickDialog Quick_input =
+	static QuickDialog Quick_input =
 	{50, SEARCH_DLG_HEIGHT, -1, 0, " Search ",
 	 "[Input Line Keys]", "quick_input", 0 /*quick_widgets */ };
 
@@ -1216,7 +1268,7 @@ int sprintf_p (char *str, const char *fmt,...)
     va_list ap;
     int n;
     char *q, *p, *s = str;
-    char q1[32];
+    static char q1[32];
     char *p1;
 
     va_start (ap, fmt);
@@ -1308,14 +1360,14 @@ void edit_replace_cmd (WEdit * edit, int again)
     static char *old1 = NULL;
     static char *old2 = NULL;
     static char *old3 = NULL;
-    char *exp1 = "";
-    char *exp2 = "";
-    char *exp3 = "";
+    static char *exp1 = "";
+    static char *exp2 = "";
+    static char *exp3 = "";
     int replace_yes;
     int replace_continue;
     int i = 0;
     long times_replaced = 0;
-    char fin_string[32];
+    static char fin_string[32];
     int argord[NUM_REPL_ARGS];
 
     edit->force |= REDRAW_COMPLETELY;
@@ -1375,8 +1427,9 @@ void edit_replace_cmd (WEdit * edit, int again)
     replace_continue = replace_all;
 
     do {
-	int len = 0;
+	static int len;
 	long new_start;
+	len = 0;
 	new_start = edit_find (edit->search_start, exp1, &len, edit->last_byte,
 			(int (*) (void *, long)) edit_get_byte, (void *) edit);
 /*
@@ -1432,7 +1485,7 @@ long edit_find (long search_start, char *exp, int *len, long last_byte, int (*ge
 	    }
 	    if (replace_yes) {	/* delete then insert new */
 		if (replace_scanf) {
-		    char repl_str[MAX_REPL_LEN + 2];
+		    static char repl_str[MAX_REPL_LEN + 2];
 		    if (sprintf_p (repl_str, exp2, PRINTF_ARGS) >= 0) {
 			times_replaced++;
 			while (i--)
@@ -1482,7 +1535,7 @@ long edit_find (long search_start, char *exp, int *len, long last_byte, int (*ge
 void edit_search_cmd (WEdit * edit, int again)
 {
     static char *old = NULL;
-    char *exp = "";
+    static char *exp = "";
 
     exp = old ? old : exp;
     if (again) {		/*ctrl-hotkey for search again. */
@@ -1496,7 +1549,8 @@ void edit_search_cmd (WEdit * edit, int again)
 
     if (exp) {
 	if (*exp) {
-	    int len = 0;
+	    static int len;
+	    len = 0;
 	    if (old)
 		free (old);
 	    old = strdup (exp);
@@ -1671,7 +1725,8 @@ static int edit_XStore_block (WEdit * edit, long start, long finish)
 
 int edit_copy_to_X_buf_cmd (WEdit * edit)
 {
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
     if (eval_marks (edit, &start_mark, &end_mark))
 	return 0;
     if (!edit_XStore_block (edit, start_mark, end_mark)) {
@@ -1684,7 +1739,8 @@ int edit_copy_to_X_buf_cmd (WEdit * edit)
 
 int edit_cut_to_X_buf_cmd (WEdit * edit)
 {
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
     if (eval_marks (edit, &start_mark, &end_mark))
 	return 0;
     if (!edit_XStore_block (edit, start_mark, end_mark)) {
@@ -1708,7 +1764,7 @@ void edit_goto_cmd (WEdit *edit)
     char *f;
     static int l = 0;
 #ifdef MIDNIGHT
-    char s[12];
+    static char s[12];
     sprintf (s, "%d", l);
     f = input_dialog (" Goto line ", " Enter line: ", l ? s : "");
 #else
@@ -1727,7 +1783,8 @@ void edit_goto_cmd (WEdit *edit)
 
 /*returns 1 on success */
 int edit_save_block_cmd (WEdit * edit) {
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
     char *exp;
     if (eval_marks (edit, &start_mark, &end_mark))
 	return 1;
@@ -1809,7 +1866,8 @@ int edit_sort_cmd (WEdit * edit)
 {
     static char *old = 0;
     char *exp;
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
     int e;
 
     if (eval_marks (edit, &start_mark, &end_mark)) {
@@ -1862,7 +1920,8 @@ int edit_sort_cmd (WEdit * edit)
    command, that just produces some output which is to be inserted */
 void edit_block_process_cmd (WEdit * edit, const char *shell_cmd, int block)
 {
-    long start_mark, end_mark;
+    static long start_mark;
+    static long end_mark;
     struct stat s;
     char *f = NULL, *b = NULL;
 
@@ -1936,7 +1995,7 @@ int edit_printf (WEdit * e, const char *fmt,...)
 {
     int i;
     va_list pa;
-    char s[1024];
+    static char s[1024];
     va_start (pa, fmt);
     sprintf (s, fmt, pa);
     i = edit_print_string (e, s);

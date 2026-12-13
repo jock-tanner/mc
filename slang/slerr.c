@@ -22,7 +22,7 @@ char *SLang_Error_Message;
 
 void SLang_doerror(char *error)
 {
-   char err[256]; char *str = NULL;
+   static char err[256]; char *str = NULL;
 
    if (!SLang_Error) SLang_Error = UNKNOWN_ERROR;
    *err = 0;

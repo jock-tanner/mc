@@ -332,7 +332,9 @@ static int hosts_alloclen = 0;
 static void fetch_hosts (char *filename)
 {
     FILE *file = fopen (filename, "r");
-    char *temp, buffer[256], *name;
+    char *temp;
+    static char buffer[256];
+    char *name;
     register int i, start;
 
     if (!file)
@@ -990,7 +992,8 @@ int complete_engine (WInput *in, int what_to_do)
     	    int maxlen = 0, i, count = 0;
     	    int x, y, w, h;
     	    int start_x, start_y;
-    	    char **p, *q;
+    	    char **p;
+    static char *q;
     	    Dlg_head *query_dlg;
     	    WListbox *query_list;
     	    
