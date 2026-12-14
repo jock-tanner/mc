@@ -1,6 +1,8 @@
 #!/bin/sh
-# SPC="-Vk -D_ADDRSPACE" STKSPACE=0x4000 builds the variant for the two address
-# spaces (the stack space of its own), see ADDRSPACE.md.
+# Builds for the two address spaces (the stack space of its own, see
+# ADDRSPACE.md): SPC defaults to "-Vk -D_ADDRSPACE", STKSPACE to 0x5000 for mc
+# and 0x3000 for the others. The libc needs this; SPC= STKSPACE= is the old
+# one-space variant.
 # Builds mcedit for Stackette on the host with overlays:
 #   ACKDIR=.../staging MINIX=.../minix OUT=lib-dir sh stackette/build-mcedit.sh /tmp/mcedit.w
 # the work directory gets the sources as .s (o/ for the root files), p/ the
@@ -13,6 +15,9 @@ OUT=${OUT:-$MINIX/../mxR/lib}
 T=$MINIX/tools-stackette
 PLAT=$ACKDIR/share/ack/stackette
 ACK=$ACKDIR/bin/ack
+PROG=${PROG:-mcedit}
+SPC=${SPC-"-Vk -D_ADDRSPACE"}
+if [ -n "$SPC" ]; then if [ $PROG = mc ]; then STKSPACE=${STKSPACE-0x5000}; else STKSPACE=${STKSPACE-0x3000}; fi; fi
 [ -n "$STKSPACE" ] && [ "${PROG:-mcedit}" = mc ] && STKSTR=${STKSTR-1}   # literals in the stack space need STKSPACE >= 0x5000
 export ACKDIR
 rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
