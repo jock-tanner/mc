@@ -77,6 +77,15 @@ int ignore_filenames = 0;
 /* to hint the filename_completion_function */
 int look_for_executables = 0;
 
+#include "mkstk.h"
+STKCONST s_0[] = "..";
+STKCONST s_1[] = "$include ";
+STKCONST s_2[] = "HOSTFILE";
+STKCONST s_3[] = "PATH";
+STKCONST s_4[] = "cd";
+STKCONST s_5[] = "CDPATH";
+STKCONST s_6[] = " \t;|<>";
+
 char *filename_completion_function (char *text, int state)
 {
     static DIR *directory;
@@ -145,7 +154,7 @@ char *filename_completion_function (char *text, int state)
         /* Special case for no filename.
 	   All entries except "." and ".." match. */
         if (!filename_len){
-	    if (!strcmp (entry->d_name, ".") || !strcmp (entry->d_name, ".."))
+	    if (!strcmp (entry->d_name, ".") || !strcmp (entry->d_name, SD(s_0)))
 	        continue;
 	} else {
 	    /* Otherwise, if these match up to the length of filename, then
@@ -347,7 +356,7 @@ static void fetch_hosts (char *filename)
         if (buffer[i] == '#')
             continue;
         /* Handle $include. */
-        if (!strncmp (buffer + i, "$include ", 9)){
+        if (!strncmp (buffer + i, SD(s_1), 9)){
 	    char *includefile = buffer + i + 9;
 	    char *t;
 
@@ -418,7 +427,7 @@ char *hostname_completion_function (char *text, int state)
     	hosts = (char **) xmalloc (((hosts_alloclen = 30) + 1) * sizeof (char *), "Hostname completion");
     	*hosts = NULL;
     	hosts_p = hosts;
-    	fetch_hosts ((p = getenv ("HOSTFILE")) ? p : "/etc/hosts");
+    	fetch_hosts ((p = getenv (SD(s_2))) ? p : "/etc/hosts");
     	host_p = hosts;
     	textstart = (*text == '@') ? 1 : 0;
     	textlen = strlen (text + textstart);
@@ -486,7 +495,7 @@ char *command_completion_function (char *text, int state)
 	    words = bash_reserved;
 	    phase = 0;
 	    text_len = strlen (text);
-	    p = getenv ("PATH");
+	    p = getenv (SD(s_3));
 	    if (!p)
 	    	path = NULL;
 	    else {
@@ -670,7 +679,7 @@ int check_is_cd (char *text, int start, int flags)
     	    
     for (p = text; *p && p < q && (*p == ' ' || *p == '\t'); p++);
     if (((flags & INPUT_COMPLETE_COMMANDS) && 
-        !strncmp (p, "cd", 2) && (p [2] == ' ' || p [2] == '\t') && 
+        !strncmp (p, SD(s_4), 2) && (p [2] == ' ' || p [2] == '\t') && 
         p + 2 < q) ||
         (flags & INPUT_COMPLETE_CD))
         return 1;
@@ -778,10 +787,10 @@ char **try_complete (char *text, int *start, int *end, int flags)
     	    char *p, *q = text + *start;
     	    
     	    for (p = text; *p && p < q && (*p == ' ' || *p == '\t'); p++);
-    	    if (!strncmp (p, "cd", 2))
+    	    if (!strncmp (p, SD(s_4), 2))
     	        for (p += 2; *p && p < q && (*p == ' ' || *p == '\t'); p++);
     	    if (p == q){
-		char *cdpath = getenv ("CDPATH");
+		char *cdpath = getenv (SD(s_5));
 		char c, *s, *r;
 
 		if (cdpath == NULL)
@@ -974,7 +983,7 @@ int complete_engine (WInput *in, int what_to_do)
     if (!in->completions){
     	end = in->point;
         for (start = end ? end - 1 : 0; start > -1; start--)
-    	    if (strchr (" \t;|<>", in->buffer [start]))
+    	    if (strchr (SD(s_6), in->buffer [start]))
     	        break;
     	if (start < end)
     	    start++;

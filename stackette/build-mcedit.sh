@@ -13,15 +13,16 @@ OUT=${OUT:-$MINIX/../mxR/lib}
 T=$MINIX/tools-stackette
 PLAT=$ACKDIR/share/ack/stackette
 ACK=$ACKDIR/bin/ack
+[ -n "$STKSPACE" ] && [ "${PROG:-mcedit}" = mc ] && STKSTR=${STKSTR-1}   # literals in the stack space need STKSPACE >= 0x5000
 export ACKDIR
 rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
-CC="$ACK -mstackette -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE $HEAPDBG -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
+CC="$ACK -mstackette -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE ${STKSTR:+-DSTKSTR} $HEAPDBG -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
 # printf and scanf without floating point
 for f in doprnt doscan; do
 	$ACK -mstackette -O $SPC -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
 done
 PROG=${PROG:-mcedit}
-if [ -n "$STKSPACE" ]; then if [ $PROG = mc ]; then HEAP=${HEAP:-0x2c00}; else HEAP=${HEAP:-0x4a00}; fi; else HEAP=${HEAP:-0x5a00}; fi
+if [ -n "$STKSPACE" ]; then if [ $PROG = mc ]; then HEAP=${HEAP:-0x3300}; else HEAP=${HEAP:-0x4a00}; fi; else HEAP=${HEAP:-0x5a00}; fi
 HD=; [ -n "$HEAPDBG" ] && HD=stackette/heapdbg
 COMMON="src/widget src/dlg src/dialog src/wtools
 src/menu src/key src/color src/util src/utilunix src/profile src/win src/complete src/background src/fsusage
@@ -33,6 +34,7 @@ mcview) SRC="src/view $COMMON stackette/mcview_main";;
 mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command src/dir src/dirhist src/file src/layout src/screen src/option src/setup src/user src/tree src/ext src/subshell src/mouse src/view $COMMON stackette/mc_main $HD";;
 esac
 ROOT="slang/slmemcpy slang/slmemset"
+[ -n "$STKSTR" ] && ROOT="$ROOT stackette/sd"
 DPG=
 if [ $PROG = mc ] && [ -z "$NODPG" ]; then ROOT="$ROOT stackette/dpg"; DPG=${DPGS:-chmod,chown,achown+find+file}; else ROOT="$ROOT stackette/dpgstub"; fi
 for f in $SRC $ROOT; do

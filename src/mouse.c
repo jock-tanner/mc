@@ -105,6 +105,13 @@ int redo_mouse (Gpm_Event *event)
 }
 #endif
 
+#include "mkstk.h"
+STKCONST s_0[] = "%c[?1001s";
+STKCONST s_1[] = "%c[?1000h";
+STKCONST s_2[] = "%c[?1000l";
+STKCONST s_3[] = "%c[?1001r";
+STKCONST s_4[] = "%s called from %s:%d\n";
+
 void init_mouse (void)
 {
     switch (use_mouse_p)
@@ -132,10 +139,10 @@ void init_mouse (void)
 	    if (!xmouse_flag) {
 
 		/* save old highlight mouse tracking */
-		printf("%c[?1001s",27);
+		printf(SD(s_0),27);
 
 		/* enable mouse tracking */
-		printf("%c[?1000h",27);
+		printf(SD(s_1),27);
 
 		fflush (stdout);
 		/* turn on */
@@ -162,10 +169,10 @@ void shut_mouse (void)
 
 	    /* disable mouse tracking */
 	    /* Changed the 1 for an 'l' below: */
-	    printf("%c[?1000l",27);
+	    printf(SD(s_2),27);
 
 	    /* restore old highlight mouse tracking */
-	    printf("%c[?1001r",27);
+	    printf(SD(s_3),27);
 
 	    fflush (stdout);
 	    /* off */
@@ -181,7 +188,7 @@ void shut_mouse (void)
 #ifdef DEBUGMOUSE
 void mouse_log (char *function, char *file, int line)
 {
-    fprintf (log, "%s called from %s:%d\n", function, file, line);
+    fprintf (log, SD(s_4), function, file, line);
 }
 #endif
 

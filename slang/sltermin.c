@@ -222,6 +222,11 @@ static char *Terminfo_Dirs [MAX_TI_DIRS] =
    "/usr/local/lib/terminfo"
 };
 
+#include "mkstk.h"
+STKCONST s_0[] = "TERMINFO";
+STKCONST s_1[] = "%s/%c/%s";
+STKCONST s_2[] = "TERMCAP";
+
 char *SLtt_tigetent (char *term)
 {
    char *tidir; 
@@ -240,14 +245,14 @@ char *SLtt_tigetent (char *term)
    /* If we are on a termcap based system, use termcap */
    if (0 == tcap_getent (term, ti)) return (char *) ti;
        
-   Terminfo_Dirs[0] = getenv ("TERMINFO");
+   Terminfo_Dirs[0] = getenv (SD(s_0));
    i = 0;
    while (i < MAX_TI_DIRS)
      {
 	tidir = Terminfo_Dirs[i];
 	if (tidir != NULL)
 	  {
-	     sprintf (file, "%s/%c/%s", tidir, *term, term);
+	     sprintf (file, SD(s_1), tidir, *term, term);
 	     if (NULL != (fp = open_terminfo (file, ti))) break;
 	  }
 	i++;
@@ -530,7 +535,7 @@ static int tcap_getent (char *term, Terminfo_Type *ti)
 
    if (!SLtt_try_termcap == 0) return -1;
    
-   termcap = (unsigned char *) getenv ("TERMCAP");
+   termcap = (unsigned char *) getenv (SD(s_2));
    if ((termcap == NULL) || (*termcap == '/')) return -1;
    
    /* We have a termcap so lets use it provided it does not have a reference 

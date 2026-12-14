@@ -164,12 +164,39 @@ string_file_permission (file_entry *fe, int len)
     return string_perm (fe->buf.st_mode);
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "%16d";
+STKCONST s_1[] = "%3d,%3d";
+STKCONST s_2[] = "%ld";
+STKCONST s_3[] = "%ldG";
+STKCONST s_4[] = "%ldM";
+STKCONST s_5[] = "%ldK";
+STKCONST s_6[] = "0%06o";
+STKCONST s_7[] = "%d";
+STKCONST s_8[] = "..";
+STKCONST s_9[] = "%s%-*s";
+STKCONST s_10[] = "%*s";
+STKCONST s_11[] = "%10s";
+STKCONST s_12[] = "/%-*s";
+STKCONST s_13[] = "  %s bytes in %d file%s";
+STKCONST s_14[] = "%-*s";
+STKCONST s_15[] = "-> %-*s";
+STKCONST s_16[] = "<readlink failed>";
+STKCONST s_17[] = "%*s%-s%*s";
+STKCONST s_18[] = "full";
+STKCONST s_19[] = "half";
+STKCONST s_20[] = " Error ";
+STKCONST s_21[] = " Can't chdir to %s \n %s ";
+STKCONST s_22[] = "Fatal: used opanel with view_type != listing\n\r";
+STKCONST s_23[] = "Report this error to mc-devel@nuclecu.unam.mx\n\r";
+STKCONST s_24[] = "Error line number: %d\n\r";
+
 char *
 string_file_nlinks (file_entry *fe, int len)
 {
     static char buffer [16];
 
-    sprintf (buffer, "%16d", fe->buf.st_nlink);
+    sprintf (buffer, SD(s_0), fe->buf.st_nlink);
     return buffer;
 }
 
@@ -193,20 +220,20 @@ string_file_size (file_entry *fe, int len)
 
 #ifdef HAVE_ST_RDEV
     if (S_ISBLK (fe->buf.st_mode) || S_ISCHR (fe->buf.st_mode))
-        sprintf (buffer, "%3d,%3d", (int) (fe->buf.st_rdev >> 8), 
+        sprintf (buffer, SD(s_1), (int) (fe->buf.st_rdev >> 8), 
             (int) (fe->buf.st_rdev & 0xff));
     else
 #endif 
     {   
-        sprintf (buffer, "%ld", (long) fe->buf.st_size);
+        sprintf (buffer, SD(s_2), (long) fe->buf.st_size);
         if (len && (i = strlen (buffer)) > len) {
             if (i - 2 > len) {
                 if (i - 5 > len)
-                    sprintf (buffer, "%ldG", (long) ((fe->buf.st_size) >> 30));
+                    sprintf (buffer, SD(s_3), (long) ((fe->buf.st_size) >> 30));
                 else
-                    sprintf (buffer, "%ldM", (long) ((fe->buf.st_size) >> 20));
+                    sprintf (buffer, SD(s_4), (long) ((fe->buf.st_size) >> 20));
             } else
-                sprintf (buffer, "%ldK", (long) ((fe->buf.st_size) >> 10));
+                sprintf (buffer, SD(s_5), (long) ((fe->buf.st_size) >> 10));
         }
     }
     return buffer;
@@ -256,7 +283,7 @@ string_file_perm_octal (file_entry *fe, int len)
 {
     static char buffer [9];
 
-    sprintf (buffer, "0%06o", fe->buf.st_mode);
+    sprintf (buffer, SD(s_6), fe->buf.st_mode);
     return buffer;
 }
 
@@ -265,7 +292,7 @@ string_inode (file_entry *fe, int len)
 {
     static char buffer [9];
 
-    sprintf (buffer, "%ld", fe->buf.st_ino);
+    sprintf (buffer, SD(s_2), fe->buf.st_ino);
     return buffer;
 }
 
@@ -274,7 +301,7 @@ string_file_ngid (file_entry *fe, int len)
 {
     static char buffer [9];
 
-    sprintf (buffer, "%d", fe->buf.st_gid);
+    sprintf (buffer, SD(s_7), fe->buf.st_gid);
     return buffer;
 }
 
@@ -283,7 +310,7 @@ string_file_nuid (file_entry *fe, int len)
 {
     static char buffer [9];
 
-    sprintf (buffer, "%d", fe->buf.st_uid);
+    sprintf (buffer, SD(s_7), fe->buf.st_uid);
     return buffer;
 }
 
@@ -447,20 +474,20 @@ mini_info_brief (WPanel *panel)
     
     if (S_ISDIR (entry.st_mode)){
 	isdir = 1;
-	sdir_txt = strcmp (panel->dir.list [panel->selected].fname, "..")
+	sdir_txt = strcmp (panel->dir.list [panel->selected].fname, SD(s_8))
 	    ? ">SUB-DIR<" : ">UP--DIR<";
     }
 
-    printw ("%s%-*s", string_file_type (&panel->dir.list [panel->selected], 1),
+    printw (SD(s_9), string_file_type (&panel->dir.list [panel->selected], 1),
 	     panel->widget.cols-24, split_extension
 	     (name_trunc (panel->dir.list [panel->selected].fname,
 			  panel->widget.cols-24), panel->widget.cols-24));
 
     one_vline ();
-    printw ("%*s", 7, isdir ? sdir_txt : size_trunc (entry.st_size));
+    printw (SD(s_10), 7, isdir ? sdir_txt : size_trunc (entry.st_size));
     one_vline ();
 
-    printw ("%10s", string_perm (entry.st_mode));
+    printw (SD(s_11), string_perm (entry.st_mode));
 }
 
 void
@@ -474,7 +501,7 @@ display_mini_info (WPanel *panel)
     
     if (panel->searching){
 	attrset (INPUT_COLOR);
-	printw ("/%-*s", panel->widget.cols-3, panel->search_buffer);
+	printw (SD(s_12), panel->widget.cols-3, panel->search_buffer);
 	attrset (NORMAL_COLOR);
 	return;
     }
@@ -484,9 +511,9 @@ display_mini_info (WPanel *panel)
 	char *p;
 	
 	attrset (MARKED_COLOR);
-	printw  ("%*s", panel->widget.cols-2, " ");
+	printw  (SD(s_10), panel->widget.cols-2, " ");
 	widget_move (&panel->widget, llines (panel)+3, 1);
-	sprintf (buffer, "  %s bytes in %d file%s",
+	sprintf (buffer, SD(s_13),
 		 size_trunc_sep (panel->total), panel->marked,
 		 panel->marked == 1 ? "" : "s");
 	p = buffer;
@@ -494,7 +521,7 @@ display_mini_info (WPanel *panel)
 	    buffer [panel->widget.cols-4] = 0;
 	    p += 2;
 	}
-	printw ("%-*s", panel->widget.cols-2, p);
+	printw (SD(s_14), panel->widget.cols-2, p);
 	return;
     }
 
@@ -510,10 +537,10 @@ display_mini_info (WPanel *panel)
 	free (link);
 	if (len > 0){
 	    link_target[len] = 0;
-	    printw ("-> %-*s", panel->widget.cols - 5,
+	    printw (SD(s_15), panel->widget.cols - 5,
 		     name_trunc (link_target, panel->widget.cols - 5));
 	} else 
-	    addstr ("<readlink failed>");
+	    addstr (SD(s_16));
 	return;
     }
 #endif
@@ -541,7 +568,7 @@ display_mini_info (WPanel *panel)
 	if (panel->split){
 	    widget_move (&panel->widget, llines (panel)+3,
 			 (panel->widget.cols-2)/2);
-	    printw ("%*s", (panel->widget.cols-2) -
+	    printw (SD(s_10), (panel->widget.cols-2) -
 		    (panel->widget.cols-2)/2 + 1, "");
 	}
 	
@@ -557,7 +584,7 @@ display_mini_info (WPanel *panel)
 	return;
     }
     
-    printw ("%-*s", panel->widget.cols-2,
+    printw (SD(s_14), panel->widget.cols-2,
 	    name_trunc(panel->dir.list [panel->selected].fname,
 		       panel->widget.cols-2));
 #endif
@@ -964,7 +991,7 @@ paint_frame (WPanel *panel)
 	
 	spaces = (panel->format [i].field_len - header_len) / 2;
 	extra  = (panel->format [i].field_len - header_len) % 2;
-	sprintf (new_buffer, "%*s%-s%*s", spaces, "",
+	sprintf (new_buffer, SD(s_17), spaces, "",
 		 txt, spaces+extra, "");
 
 	for (j = 0; j < ELEMENTS(formats); j++){
@@ -1020,7 +1047,7 @@ paint_frame (WPanel *panel)
 		set_attr (0, 1);
 		spaces = (panel->format [i].field_len - header_len) / 2;
 		extra  = (panel->format [i].field_len - header_len) % 2;
-		printw ("%*s%-s%*s", spaces, "",
+		printw (SD(s_17), spaces, "",
 			 txt, spaces+extra, "");
 		width -= 2 * spaces + extra + header_len;
 	    } else {
@@ -1031,7 +1058,7 @@ paint_frame (WPanel *panel)
 	    }
 	}
 	if (width > 0)
-	    printw ("%*s", width, "");
+	    printw (SD(s_10), width, "");
     }
 }
 #endif
@@ -1044,10 +1071,10 @@ parse_panel_size (WPanel *panel, char *format)
     panel->frame_size = frame_half;
     panel->split = 0;
     
-    if (strncmp (format, "full", 4) == 0){
+    if (strncmp (format, SD(s_18), 4) == 0){
 	panel->frame_size = frame_full;
 	format += 4;
-    } else if (strncmp (format, "half", 4) == 0){
+    } else if (strncmp (format, SD(s_19), 4) == 0){
 	format += 4;
     }
     panel_update_cols (&(panel->widget), panel->frame_size);
@@ -1669,7 +1696,7 @@ do_file_mark (WPanel *panel, int idx, int mark)
     /*
      * Only '..' can't be marked, '.' isn't visible.
      */
-    if (strcmp (panel->dir.list [idx].fname, "..")){
+    if (strcmp (panel->dir.list [idx].fname, SD(s_8))){
 	file_mark (panel, idx, mark);
         if (panel->dir.list [idx].f.marked){
             panel->marked++;
@@ -1999,7 +2026,7 @@ panel_callback (Dlg_head *h, WPanel *panel, int msg, int par)
 	cpanel = panel;
 	panel->active = 1;
 	if (mc_chdir (panel->cwd) != 0){
-	    message (1, " Error ", " Can't chdir to %s \n %s ",
+	    message (1, SD(s_20), SD(s_21),
 		     panel->cwd, unix_error_string (errno));
 	} else
 	    subshell_chdir (panel->cwd);
@@ -2080,9 +2107,9 @@ WPanel *
 get_other_panel (int line)
 {
     if (get_other_type () != view_listing){
-	fprintf (stderr, "Fatal: used opanel with view_type != listing\n\r");
-	fprintf (stderr, "Report this error to mc-devel@nuclecu.unam.mx\n\r");
-	fprintf (stderr, "Error line number: %d\n\r", line);
+	fprintf (stderr, SD(s_22));
+	fprintf (stderr, SD(s_23));
+	fprintf (stderr, SD(s_24), line);
 	exit (1);
     }
     return (WPanel *) get_panel_widget (get_other_index ());

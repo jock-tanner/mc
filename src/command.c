@@ -1,3 +1,11 @@
+#include "mkstk.h"
+STKCONST s_0[] = "CDPATH";
+STKCONST s_1[] = "..";
+STKCONST s_2[] = " Error ";
+STKCONST s_3[] = " Can't chdir to '%s' \n %s ";
+STKCONST s_4[] = "cd ";
+STKCONST s_5[] = "cd";
+
 /* Command line widget.
    Copyright (C) 1995 Miguel de Icaza
 
@@ -104,7 +112,7 @@ static int examine_cd (char *path)
 
     /* CDPATH handling */
     if (*q != PATH_SEP && !result) {
-        p = getenv ("CDPATH");
+        p = getenv (SD(s_0));
         if (p == NULL)
             c = 0;
         else
@@ -150,7 +158,7 @@ void do_cd_command (char *cmd)
     if (get_current_type () == view_tree){
 	if (cmd [0] == 0){
 	    tree_chdir (the_tree, home_dir);
-	} else if (strcmp (cmd+3, "..") == 0){
+	} else if (strcmp (cmd+3, SD(s_1)) == 0){
 	    char *dir = cpanel->cwd;
 	    int len = strlen (dir);
 	    while (len && dir [--len] != PATH_SEP);
@@ -170,7 +178,7 @@ void do_cd_command (char *cmd)
 	}
     } else
 	if (!examine_cd (&cmd [3])) {
-	    message (1, " Error ", " Can't chdir to '%s' \n %s ",
+	    message (1, SD(s_2), SD(s_3),
 		     &cmd [3], unix_error_string (errno));
 	    return;
 	}
@@ -189,7 +197,7 @@ static int enter (WCommand *cmdline)
 	while (*cmd == ' ' || *cmd == '\t' || *cmd == '\n')
 	    cmd++;
 
-	if (strncmp (cmd, "cd ", 3) == 0 || strcmp (cmd, "cd") == 0){
+	if (strncmp (cmd, SD(s_4), 3) == 0 || strcmp (cmd, SD(s_5)) == 0){
 	    do_cd_command (cmd);
 	    new_input (input_w (cmdline));
 	    return MSG_HANDLED;

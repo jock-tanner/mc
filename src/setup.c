@@ -211,14 +211,18 @@ static struct {
     { 0, 0 }
 };
 
+#include "mkstk.h"
+STKCONST s_0[] = "%d";
+STKCONST s_1[] = "TERM";
+
 void panel_save_setup (WPanel *panel, char *section)
 {
     static char buffer [32];
     int  i;
     
-    sprintf (buffer, "%d", panel->reverse);
+    sprintf (buffer, SD(s_0), panel->reverse);
     save_string (section, "reverse", buffer, profile_name);
-    sprintf (buffer, "%d", panel->case_sensitive);
+    sprintf (buffer, SD(s_0), panel->case_sensitive);
     save_string (section, "case_sensitive", buffer, profile_name);
     for (i = 0; sort_names [i].key; i++)
 	if (sort_names [i].sort_type == (sortfn *) panel->sort_type){
@@ -238,7 +242,7 @@ void panel_save_setup (WPanel *panel, char *section)
 			       panel->user_format, profile_name);
     save_string (section, "mini_status_format",
 			       panel->mini_status_format, profile_name);
-    sprintf (buffer, "%d", panel->user_mini_status);
+    sprintf (buffer, SD(s_0), panel->user_mini_status);
     save_string (section, "user_mini_status", buffer,
 			       profile_name);
 }
@@ -253,7 +257,7 @@ void save_layout (void)
 
     /* Save integer options */
     for (i = 0; layout [i].opt_name; i++){
-	sprintf (buffer, "%d", *layout [i].opt_addr);
+	sprintf (buffer, SD(s_0), *layout [i].opt_addr);
 	save_string ("Layout", layout [i].opt_name, buffer, profile);
     }
 
@@ -482,7 +486,7 @@ void load_setup (void)
     /* The default color and the terminal dependent color */
     load_string ("Colors", "base_color", "", setup_color_string,
 			     sizeof (setup_color_string));
-    load_string ("Colors", getenv ("TERM"), "",
+    load_string ("Colors", getenv (SD(s_1)), "",
 			     term_color_string, sizeof (term_color_string));
 
     /* Load the directory history */
@@ -551,10 +555,10 @@ void load_keys_from_section (char *terminal, char *profile_name)
 
 void load_key_defs (void)
 {
-    load_keys_from_section (getenv ("TERM"), profile_name);
+    load_keys_from_section (getenv (SD(s_1)), profile_name);
     load_keys_from_section ("general", profile_name);
 
-    load_keys_from_section (getenv ("TERM"), LIBDIR "mc.lib");
+    load_keys_from_section (getenv (SD(s_1)), LIBDIR "mc.lib");
     load_keys_from_section ("general", LIBDIR "mc.lib");
 
     /* We don't want a huge database loaded in core */

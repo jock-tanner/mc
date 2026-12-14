@@ -265,6 +265,9 @@ sort_type (const file_entry *a, const file_entry *b)
 }
 
 
+#include "mkstk.h"
+STKCONST s_0[] = "..";
+
 void
 do_sort (dir_list *list, sortfn *sort, int top, int reverse_f, int case_sensitive_f)
 {
@@ -272,7 +275,7 @@ do_sort (dir_list *list, sortfn *sort, int top, int reverse_f, int case_sensitiv
     file_entry tmp_fe;
 
     for (i = 0; i < top + 1; i++) {             /* put ".." first in list */
-	if (!strcmp (list->list [i].fname, "..")) {
+	if (!strcmp (list->list [i].fname, SD(s_0))) {
             if (i > 0) {                        /* swap [i] and [0] */
                 memcpy (&tmp_fe, &(list->list [0]), sizeof (file_entry));
                 memcpy (&(list->list [0]), &(list->list [i]), sizeof (file_entry));
@@ -496,7 +499,7 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
 	list->list [next_free].f.link_to_dir = link_to_dir;
 	list->list [next_free].f.stalled_link = stalled_link;
 	FE_STAT (list->list [next_free].buf, buf);
-	if (strcmp (dp->d_name, ".." ) == 0)
+	if (strcmp (dp->d_name, SD(s_0) ) == 0)
 	    dotdot_found = 1;
 	next_free++;
 	if (!(next_free % 32))
@@ -641,7 +644,7 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
 	list->list [next_free].f.link_to_dir = link_to_dir;
 	list->list [next_free].f.stalled_link = stalled_link;
 	FE_STAT (list->list [next_free].buf, buf);
-	if (strcmp (dp->d_name, ".." ) == 0)
+	if (strcmp (dp->d_name, SD(s_0) ) == 0)
 	    dotdot_found = 1;
 	next_free++;
 	if (!(next_free % 16))

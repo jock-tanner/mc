@@ -191,6 +191,10 @@ static char *default_colors =
 "helpslink=yellow,blue:"
 "gauge=white,black";
 
+#include "mkstk.h"
+STKCONST s_0[] = "MC_COLOR_TABLE";
+STKCONST s_1[] = "Too many defined colors, resize MAX_PAIRS on color.c";
+
 static void configure_colors (void)
 {
     extern char *command_line_colors;
@@ -198,7 +202,7 @@ static void configure_colors (void)
     configure_colors_string (default_colors);
     configure_colors_string (setup_color_string);
     configure_colors_string (term_color_string);
-    configure_colors_string (getenv ("MC_COLOR_TABLE"));
+    configure_colors_string (getenv (SD(s_0)));
     configure_colors_string (command_line_colors);
 }
 
@@ -225,7 +229,7 @@ void init_colors (void)
 	if (ELEMENTS (color_map) > MAX_PAIRS){
 	    /* This message should only be seen by the developers */
 	    fprintf (stderr,
-		     "Too many defined colors, resize MAX_PAIRS on color.c");
+		     SD(s_1));
 	    exit (1);
 	}
 #endif

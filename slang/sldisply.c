@@ -1267,6 +1267,24 @@ int SLtt_tgetflag (char *s)
 
 static int Vt100_Like = 0;
 
+#include "mkstk.h"
+STKCONST s_0[] = "COLORTERM";
+STKCONST s_1[] = "TERM";
+STKCONST s_2[] = "linux";
+STKCONST s_3[] = "con";
+STKCONST s_4[] = "vt52";
+STKCONST s_5[] = "screen";
+STKCONST s_6[] = "vt100";
+STKCONST s_7[] = "LINES";
+STKCONST s_8[] = "COLUMNS";
+STKCONST s_9[] = "xterm";
+STKCONST s_10[] = "vs100";
+STKCONST s_11[] = "97801";
+STKCONST s_12[] = "LC_CTYPE";
+STKCONST s_13[] = "LANG";
+STKCONST s_14[] = "UTF";
+STKCONST s_15[] = "utf";
+
 void SLtt_get_terminfo (void)
 {
    char *term, *t, ch;
@@ -1290,22 +1308,22 @@ void SLtt_get_terminfo (void)
    else
        been_here = 1;
    
-   SLtt_Use_Ansi_Colors = (NULL != getenv ("COLORTERM"));
+   SLtt_Use_Ansi_Colors = (NULL != getenv (SD(s_0)));
 
-   if (NULL == (term = (char *) getenv("TERM")))
+   if (NULL == (term = (char *) getenv(SD(s_1))))
      {
 	SLang_exit_error("TERM environment variable needs set.");
      }
    
-   Linux_Console = (!strncmp (term, "linux", 5)
+   Linux_Console = (!strncmp (term, SD(s_2), 5)
 #ifdef linux
-       || (!strncmp(term, "con", 3))
+       || (!strncmp(term, SD(s_3), 3))
 #endif
       );
    
    t = term;
    
-   if (strcmp(t, "vt52") && (*t++ == 'v') && (*t++ == 't')
+   if (strcmp(t, SD(s_4)) && (*t++ == 'v') && (*t++ == 't')
        && (ch = *t, (ch >= '1') && (ch <= '9'))) Vt100_Like = 1; 
 
 #ifndef USE_TERMCAP
@@ -1315,10 +1333,10 @@ void SLtt_get_terminfo (void)
 	/* Special cases. */
 	if (Vt100_Like
 	    || Linux_Console
-	    || !strcmp (term, "screen"))
+	    || !strcmp (term, SD(s_5)))
 	  {
 	     int vt102 = 1;
-	     if (!strcmp (term, "vt100")) vt102 = 0;
+	     if (!strcmp (term, SD(s_6))) vt102 = 0;
 
 	     if (!(SLtt_Screen_Cols || SLtt_Screen_Rows)){
 		 SLtt_Screen_Cols = 80;
@@ -1379,14 +1397,14 @@ termcap entry.", term);
 	char *envptr;
 	if ((SLtt_Screen_Cols = TGETNUM("co")) <= 0) SLtt_Screen_Cols = 80;
 	if ((SLtt_Screen_Rows = TGETNUM("li")) <= 0) SLtt_Screen_Rows = 24;
-	envptr = getenv ("LINES");
+	envptr = getenv (SD(s_7));
 	if (envptr != NULL)
 	  {
 	     if ((SLtt_Screen_Rows = atoi (envptr)) <= 0) 
 	       SLtt_Screen_Rows = 24;
 	  }
 	
-	envptr = getenv ("COLUMNS");
+	envptr = getenv (SD(s_8));
 	if (envptr != NULL)
 	  {
 	     if ((SLtt_Screen_Cols = atoi (envptr)) <= 0) 
@@ -1399,7 +1417,7 @@ termcap entry.", term);
    if (SLtt_Screen_Cols > 132) SLtt_Screen_Cols = 132;
    if (SLtt_Screen_Rows > 53) SLtt_Screen_Rows = 53;
 #endif
-   is_xterm = (!strncmp (term, "xterm", 5) || !strcmp (term, "vs100"));
+   is_xterm = (!strncmp (term, SD(s_9), 5) || !strcmp (term, SD(s_10)));
    
    if ((Scroll_R_Str == NULL) 
        || (((NULL == Del_N_Lines_Str) || (NULL == Add_N_Lines_Str))
@@ -1413,7 +1431,7 @@ termcap entry.", term);
 	else SLtt_Term_Cannot_Scroll = 1;
      }
 
-   if (!strncmp (term, "97801", 5))
+   if (!strncmp (term, SD(s_11), 5))
        SLtt_Term_Cannot_Scroll = 1;
 
    Del_Eol_Str = SLtt_tgetstr("ce");
@@ -1694,14 +1712,14 @@ void SLtt_init_video (void)
 #ifdef linux_unicode
    if (!SLtt_Unicode)
      {
-        char *term = (char *) getenv ("TERM");
+        char *term = (char *) getenv (SD(s_1));
    
-        if (term && (!strncmp(term, "con", 3) || !strncmp (term, "linux", 5)))
+        if (term && (!strncmp(term, SD(s_3), 3) || !strncmp (term, SD(s_2), 5)))
           {
-             term = (char *) getenv ("LC_CTYPE");
-             if (!term) term = (char *) getenv ("LANG");
+             term = (char *) getenv (SD(s_12));
+             if (!term) term = (char *) getenv (SD(s_13));
              if (term && strchr (term, '8') && 
-                 (strstr (term, "UTF") || strstr (term, "utf")))
+                 (strstr (term, SD(s_14)) || strstr (term, SD(s_15))))
                {
                   SLtt_Unicode = 1;
                   SLtt_DefaultUnicode = 1;
@@ -1720,10 +1738,10 @@ void SLtt_init_video (void)
 void SLtt_want_unicode (void)
 {
 #ifdef linux_unicode
-   char *term = (char *) getenv ("TERM");
+   char *term = (char *) getenv (SD(s_1));
    
    if (term)
-      if (!strncmp(term, "con", 3) || !strncmp (term, "linux", 5))
+      if (!strncmp(term, SD(s_3), 3) || !strncmp (term, SD(s_2), 5))
          SLtt_Unicode = 1;
 #endif
 }
@@ -1762,8 +1780,8 @@ int SLtt_set_mouse_mode (int mode, int force)
    
    if (force == 0)
      {
-       if (NULL == (term = (char *) getenv("TERM"))) return -1;
-       if (strncmp ("xterm", term, 5))
+       if (NULL == (term = (char *) getenv(SD(s_1)))) return -1;
+       if (strncmp (SD(s_9), term, 5))
          return -1;
      }
    

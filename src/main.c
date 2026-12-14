@@ -381,6 +381,52 @@ static const int status_using_old_tools =
 int panel_event    (Gpm_Event *event, WPanel *panel);
 int menu_bar_event (Gpm_Event *event, void *);
 
+#include "mkstk.h"
+STKCONST s_0[] = "tar:";
+STKCONST s_1[] = " \t\n";
+STKCONST s_2[] = "clear_tags";
+STKCONST s_3[] = "tag";
+STKCONST s_4[] = "untag";
+STKCONST s_5[] = "select";
+STKCONST s_6[] = "change_panel";
+STKCONST s_7[] = "cd";
+STKCONST s_8[] = "\n\n";
+STKCONST s_9[] = "\033>";
+STKCONST s_10[] = "\033=";
+STKCONST s_11[] = " Warning ";
+STKCONST s_12[] = "%s";
+STKCONST s_13[] = "%s%s%s\n";
+STKCONST s_14[] = "Press any key to continue...";
+STKCONST s_15[] = " Error ";
+STKCONST s_16[] = " The shell is already running a command ";
+STKCONST s_17[] = " Can't chdir to \"%s\" \n %s ";
+STKCONST s_18[] = " Listing format edit ";
+STKCONST s_19[] = " New mode is \"%s\" ";
+STKCONST s_20[] = " Information ";
+STKCONST s_21[] = " Setup ";
+STKCONST s_22[] = "Midnight Commander %s\n";
+STKCONST s_23[] = "with mouse support on xterm%s%s%s.\n";
+STKCONST s_24[] = "COMSPEC";
+STKCONST s_25[] = "TERM";
+STKCONST s_26[] = "The TERM environment variable is unset!\n";
+STKCONST s_27[] = "xterm";
+STKCONST s_28[] = "\33]0;GNU Midnight Commander\7";
+STKCONST s_29[] = "SHELL";
+STKCONST s_30[] = "%d";
+STKCONST s_31[] = "Midnight Commander fatal error, PID=%d\nWhat to do: [e]xit, [s]tack trace, [a]ttach to process\n";
+STKCONST s_32[] = "Could not fork, exiting\n";
+STKCONST s_33[] = "mcedit";
+STKCONST s_34[] = "HOMEDRIVE";
+STKCONST s_35[] = "HOMEPATH";
+STKCONST s_36[] = "USER_INI";
+STKCONST s_37[] = "Error";
+STKCONST s_38[] = "HOMEDRIVE and HOMEPATH must be set!";
+STKCONST s_39[] = "OS2.INI";
+STKCONST s_40[] = "HOME";
+STKCONST s_41[] = "@echo off\r\n";
+STKCONST s_42[] = "%c:\r\n";
+STKCONST s_43[] = "cd %s\r\n";
+
 void try_to_select (WPanel *panel, char *name)
 {
     Xtry_to_select (panel, name);
@@ -401,7 +447,7 @@ void cd_try_to_select (WPanel *panel)
 	try_to_select (panel, panel->lwd);
     else
 #ifdef USE_VFS
-	if ((!strncmp (panel->lwd, "tar:", 4) && 
+	if ((!strncmp (panel->lwd, SD(s_0), 4) && 
              !strncmp (panel->lwd + 4, panel->cwd, strlen (panel->cwd))) ||
              ((i = extfs_prefix_to_type (panel->lwd)) != -1 && 
              !strncmp (panel->lwd + (j = strlen (extfs_get_prefix (i)) + 1), 
@@ -514,7 +560,7 @@ static int index_by_name (file_entry *list, int count)
     char *name;
     int i;
 
-    name = strtok (NULL, " \t\n");
+    name = strtok (NULL, SD(s_1));
     if (!name || !*name)
 	return -1;
     for (i = 0; i < count; i++){
@@ -591,7 +637,7 @@ static void parse_control_file (void)
     fclose (file);
     
     /* The Control file has now been loaded to memory -> start parsing. */
-    current = strtok (data, " \t\n");
+    current = strtok (data, SD(s_1));
     while (current && *current){
 	if (isupper (*current)){
 	    if (get_other_type () != view_listing)
@@ -604,28 +650,28 @@ static void parse_control_file (void)
 	list = panel->dir.list;
 	*current = tolower (*current);
 
-	if (strcmp (current, "clear_tags") == 0){
+	if (strcmp (current, SD(s_2)) == 0){
 	    unmark_files (panel);
-	} else if (strcmp (current, "tag") == 0){
+	} else if (strcmp (current, SD(s_3)) == 0){
 	    i = index_by_name (list, panel->count);
 	    if (i >= 0) {
 		do_file_mark (panel, i, 1);
 	    }
-	} else if (strcmp (current, "untag") == 0){
+	} else if (strcmp (current, SD(s_4)) == 0){
 	    i = index_by_name (list, panel->count);
 	    if (i >= 0){
 		do_file_mark (panel, i, 0);
 	    }
-	} else if (strcmp (current, "select") == 0){
+	} else if (strcmp (current, SD(s_5)) == 0){
 	    i = index_by_name (list, panel->count);
 	    if (i >= 0){
 		select_by_index (panel, i);
 	    }
-	} else if (strcmp (current, "change_panel") == 0){
+	} else if (strcmp (current, SD(s_6)) == 0){
 	    change_panel ();
-	} else if (strcmp (current, "cd") == 0){
+	} else if (strcmp (current, SD(s_7)) == 0){
 	    int change = 0;
-	    current = strtok (NULL, " \t\n");
+	    current = strtok (NULL, SD(s_1));
 	    if (!current) break;
 	    if (cpanel != panel){
 		change_panel ();
@@ -638,7 +684,7 @@ static void parse_control_file (void)
 	    /* Unknown command -> let's give up */
 	    break;
 	}
-	current = strtok (NULL, " \t\n");
+	current = strtok (NULL, SD(s_1));
     }
 
     free (data);
@@ -665,7 +711,7 @@ static void pre_exec (void)
 	clr_scr ();
     else {
 	if (!(console_flag || xterm_flag))
-	    printf ("\n\n");
+	    printf (SD(s_8));
     }
 
 #ifdef HAVE_TK
@@ -682,7 +728,7 @@ static void pre_exec (void)
     endwin ();
 
     if (alternate_plus_minus && (console_flag || xterm_flag)) {
-        fprintf (stderr, "\033>"); fflush (stderr);
+        fprintf (stderr, SD(s_9)); fflush (stderr);
     }
         
     /* on xterms: maybe endwin did not leave the terminal on the shell
@@ -713,7 +759,7 @@ static void post_exec (void)
     if (use_mouse_p)
 	init_mouse ();
     if (alternate_plus_minus && (console_flag || xterm_flag)) {
-        fprintf (stderr, "\033="); fflush (stderr);
+        fprintf (stderr, SD(s_10)); fflush (stderr);
     }
         
 #endif /* have_x */
@@ -738,7 +784,7 @@ void save_cwds_stat (void)
 void do_possible_cd (char *new_dir)
 {
     if (!do_cd (new_dir, cd_exact))
-	message (1, " Warning ",
+	message (1, SD(s_11),
 		 " The Commander can't change to the directory that \n"
 		 " the subshell claims you are in.  Perhaps you have \n"
 		 " deleted your working directory, or given yourself \n"
@@ -748,7 +794,7 @@ void do_possible_cd (char *new_dir)
 void do_update_prompt ()
 {
     if (update_prompt){
-	printf ("%s", subshell_prompt);
+	printf (SD(s_12), subshell_prompt);
 	fflush (stdout);
 	update_prompt = 0;
     }
@@ -790,7 +836,7 @@ void do_execute (const char *shell, const char *command, int internal_command)
     unlink (control_file);
 #endif
     if (!use_subshell && !internal_command){
-	printf ("%s%s%s\n", last_paused ? "\r\n":"", prompt, command);
+	printf (SD(s_13), last_paused ? "\r\n":"", prompt, command);
 	last_paused = 0;
     }
 
@@ -818,7 +864,7 @@ void do_execute (const char *shell, const char *command, int internal_command)
 	if ((pause_after_run == pause_always ||
 	    (pause_after_run == pause_on_dumb_terminals &&
 	     !xterm_flag && !console_flag)) && !quit){
-	    printf ("Press any key to continue...");
+	    printf (SD(s_14));
 	    last_paused = 1;
 	    fflush (stdout);
 	    mc_raw_mode ();
@@ -866,7 +912,7 @@ void shell_execute (char *command, int internal)
 	if (subshell_state == INACTIVE)
 	    do_execute (shell, command, internal);
 	else
-	    message (1, " Error ", " The shell is already running a command ");
+	    message (1, SD(s_15), SD(s_16));
     else
 #endif
 
@@ -1101,7 +1147,7 @@ static void tree_leave (WPanel *p)
 	change = 1;
     }
     if (!do_cd (dir, cd_exact))
-	message (1, " Error ", " Can't chdir to \"%s\" \n %s ",
+	message (1, SD(s_15), SD(s_17),
 		 dir, unix_error_string (errno));
     if (change)
 	change_panel ();
@@ -1313,7 +1359,7 @@ static void
 {
     char *newmode;
     newmode = listmode_edit ("half <type,>name,|,size:8,|,perm:4+");
-    message (0, " Listing format edit ", " New mode is \"%s\" ", newmode);
+    message (0, SD(s_18), SD(s_19), newmode);
     free (newmode);
 }
 #endif
@@ -1521,7 +1567,7 @@ void toggle_fast_reload (void)
 {
     fast_reload = !fast_reload;
     if (fast_reload_w == 0 && fast_reload){
-	message (0, " Information ",
+	message (0, SD(s_20),
 		 " Using the fast reload option may not reflect the exact \n"
 		 " directory contents. In this cases you'll need to do a  \n"
 		 " manual reload of the directory. See the man page for   \n"
@@ -1775,7 +1821,7 @@ static void save_setup_cmd (void)
 {
     save_setup ();
     sync_profiles ();
-    message (0, " Setup ", " Setup saved to ~/" PROFILE_NAME);
+    message (0, SD(s_21), " Setup saved to ~/" PROFILE_NAME);
 }
 
 #ifndef HAVE_XVIEW
@@ -2282,13 +2328,13 @@ static void do_nc (void)
 
 static void version (int verbose)
 {
-    fprintf (stderr, "Midnight Commander %s\n", VERSION);
+    fprintf (stderr, SD(s_22), VERSION);
     if (!verbose)
 	return;
     
 #ifndef HAVE_X
     fprintf (stderr,
-	    "with mouse support on xterm%s%s%s.\n",
+	    SD(s_23),
 	     status_mouse_support ? " and the Linux console" : "",
 	     status_using_ncurses ? "\nusing the ncurses library" : "\n",
 	     status_using_old_tools ? " and compiled with old tools" : "");
@@ -2308,7 +2354,7 @@ void OS_Setup ()
 {
     SetConsoleTitle ("GNU Midnight Commander");
     
-    shell = getenv ("COMSPEC");
+    shell = getenv (SD(s_24));
     if (!shell || !*shell)
 	shell = get_default_shell ();
     
@@ -2336,7 +2382,7 @@ OS_Setup (void)
     /* DosSMSetTitle ((PSZ) "This is my app");  */
     /* In DEF: IMPORTS
                  DosSMSetTitle = SESMGR.DOSSMSETTITLE */
-    shell = getenv ("COMSPEC");
+    shell = getenv (SD(s_24));
     if (!shell || !*shell)
 	shell = get_default_shell ();
 }
@@ -2366,19 +2412,19 @@ void
 OS_Setup ()
 {
     char   *termvalue;
-    termvalue = getenv ("TERM");
+    termvalue = getenv (SD(s_25));
     if (!termvalue){
-	fprintf (stderr, "The TERM environment variable is unset!\n");
+	fprintf (stderr, SD(s_26));
 	termvalue = "";
     }
-    if (force_xterm || strncmp (termvalue, "xterm", 5) == 0){
+    if (force_xterm || strncmp (termvalue, SD(s_27), 5) == 0){
 	use_mouse_p = XTERM_MOUSE;
 	xterm_flag = 1;
 #    ifdef SET_TITLE
-	printf ("\33]0;GNU Midnight Commander\7");
+	printf (SD(s_28));
 #    endif
     }
-    shell = getenv ("SHELL");
+    shell = getenv (SD(s_29));
     if (!shell || !*shell)
 	shell = strdup (getpwuid (geteuid ())->pw_shell);
     if (!shell || !*shell)
@@ -2433,10 +2479,9 @@ mc_fatal_signal (int signum)
     char     *args [4] = { "gdb", NULL, NULL, NULL };
     char     pid [20];
 
-    sprintf (buf, "%d", getpid ());
+    sprintf (buf, SD(s_30), getpid ());
     fprintf (stderr,
-	     "Midnight Commander fatal error, PID=%d\n"
-	     "What to do: [e]xit, [s]tack trace, [a]ttach to process\n", getpid ());
+	     SD(s_31), getpid ());
 
     read (1, &cmd, 1);
     if (cmd == 'a'){
@@ -2448,7 +2493,7 @@ mc_fatal_signal (int signum)
 	args [2] = buf;
 	pid = fork ();
 	if (pid == -1){
-	    fprintf (stderr, "Could not fork, exiting\n");
+	    fprintf (stderr, SD(s_32));
 	    exit (0);
 	}
 	if (pid == 0){
@@ -2679,7 +2724,7 @@ static void handle_args (int argc, char *argv [])
     OS_Setup ();
 
     /* sets the current dir and the other dir */
-    if (strstr (argv[0], "mcedit") == argv[0] + strlen(argv[0]) - 6) {
+    if (strstr (argv[0], SD(s_33)) == argv[0] + strlen(argv[0]) - 6) {
 	edit_one_file = "";
 	for (; optind < argc; optind++) {
 	    edit_one_file = strdup (argv[optind]);
@@ -2776,31 +2821,31 @@ int main (int argc, char *argv [])
     
     /* This variable is used by the subshell */
 #if defined _OS_NT
-    home_dir = copy_strings (getenv ("HOMEDRIVE"), getenv ("HOMEPATH"), NULL);
+    home_dir = copy_strings (getenv (SD(s_34)), getenv (SD(s_35)), NULL);
     /* we need to malloc something (we free(home_dir)) */
     if (!home_dir) {
 	home_dir = malloc(MAX_PATH);
 	GetWindowsDirectory(home_dir, MAX_PATH);
     }
 #elif defined(__os2__)
-    drv      = getenv ("HOMEDRIVE");
-    drv_path = getenv ("HOMEPATH");
+    drv      = getenv (SD(s_34));
+    drv_path = getenv (SD(s_35));
 
     if ((!drv) || (!drv_path)){
         char *p;
-        home_dir = getenv("USER_INI");
+        home_dir = getenv(SD(s_36));
         if (!home_dir) {
-            message(1, "Error", "HOMEDRIVE and HOMEPATH must be set!");
+            message(1, SD(s_37), SD(s_38));
             return -1;
         } else {
-            p = strstr(home_dir, "OS2.INI");
+            p = strstr(home_dir, SD(s_39));
             *(--p) = (char) 0;
         } 
     } else {
         home_dir = copy_strings (drv, drv_path, NULL);
     }
 #else
-    home_dir = getenv ("HOME");
+    home_dir = getenv (SD(s_40));
     home_dir = home_dir ? home_dir : PATH_SEP_STR;
 #endif
 
@@ -2837,7 +2882,7 @@ int main (int argc, char *argv [])
     if (console_flag)
 	handle_console (CONSOLE_SAVE);
     if (alternate_plus_minus && (console_flag || xterm_flag)) {
-        fprintf (stderr, "\033="); fflush (stderr);
+        fprintf (stderr, SD(s_10)); fflush (stderr);
     }
 #   endif
 
@@ -2869,7 +2914,7 @@ int main (int argc, char *argv [])
     if (console_flag && !(quit & SUBSHELL_EXIT))
 	restore_console ();
     if (alternate_plus_minus && (console_flag || xterm_flag)) {
-        fprintf (stderr, "\033>"); fflush (stderr);
+        fprintf (stderr, SD(s_9)); fflush (stderr);
     }
 #   endif
 
@@ -2895,10 +2940,10 @@ int main (int argc, char *argv [])
 	bat_file = fopen(batch_file_name, "w");
 	if (bat_file != NULL){
             /* .ado: \r\n for Win95 */
-	    fprintf(bat_file, "@echo off\r\n");
+	    fprintf(bat_file, SD(s_41));
 	    if (isalpha(last_wd_string[0]))
-		fprintf(bat_file, "%c:\r\n", last_wd_string[0]);
-	    fprintf(bat_file, "cd %s\r\n", last_wd_string);
+		fprintf(bat_file, SD(s_42), last_wd_string[0]);
+	    fprintf(bat_file, SD(s_43), last_wd_string);
 	    fclose(bat_file);
 	}
     }

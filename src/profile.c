@@ -78,6 +78,13 @@ static int is_loaded (char *FileName, TSecHeader **section)
     return 0;
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "[%s] (%s)=%s\n";
+STKCONST s_1[] = "%d";
+STKCONST s_2[] = "%s=%s\n";
+STKCONST s_3[] = "\n[%s]\n";
+STKCONST s_4[] = "Warning: profile_clean_section called before init\n";
+
 static TSecHeader *load (char *file)
 {
     FILE *f;
@@ -161,7 +168,7 @@ static TSecHeader *load (char *file)
 		state = c == '\n' ? KeyDef : IgnoreToEOL;
 		next = CharBuffer;
 #ifdef DEBUG
-		printf ("[%s] (%s)=%s\n", SecHeader->AppName,
+		printf (SD(s_0), SecHeader->AppName,
 			SecHeader->Keys->KeyName, SecHeader->Keys->Value);
 #endif
 	    } else
@@ -284,7 +291,7 @@ int GetPrivateProfileInt (char * AppName, char * KeyName, int Default,
     static char IntBuf [15];
     static char buf [15];
 
-    sprintf (buf, "%d", Default);
+    sprintf (buf, SD(s_1), Default);
     
     /* Check the exact semantic with the SDK */
     GetPrivateProfileString (AppName, KeyName, buf, IntBuf, 15, File);
@@ -320,7 +327,7 @@ static void dump_keys (FILE *profile, TKeys *p)
     if (!p)
 	return;
     dump_keys (profile, p->link);
-    fprintf (profile, "%s=%s\n", p->KeyName, p->Value);
+    fprintf (profile, SD(s_2), p->KeyName, p->Value);
 }
 
 static void dump_sections (FILE *profile, TSecHeader *p)
@@ -329,7 +336,7 @@ static void dump_sections (FILE *profile, TSecHeader *p)
 	return;
     dump_sections (profile, p->link);
     if (p->AppName [0]){
-	fprintf (profile, "\n[%s]\n", p->AppName);
+	fprintf (profile, SD(s_3), p->AppName);
 	dump_keys (profile, p->Keys);
     }
 }
@@ -452,7 +459,7 @@ void profile_clean_section (char *appname, char *file)
 
     /* We assume the user has called one of the other initialization funcs */
     if (!is_loaded (file, &section)){
-	fprintf (stderr,"Warning: profile_clean_section called before init\n");
+	fprintf (stderr,SD(s_4));
 	return;
     }
     /* We only disable the section, so it will still be freed, but it */

@@ -71,6 +71,29 @@ flush_extension_file (void)
    
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = " Error ";
+STKCONST s_1[] = " Can't create temporary command file \n %s ";
+STKCONST s_2[] = " Warning ";
+STKCONST s_3[] = " Can't execute commands on a Virtual File System directory ";
+STKCONST s_4[] = "View:";
+STKCONST s_5[] = "default/";
+STKCONST s_6[] = "regex/";
+STKCONST s_7[] = "shell/";
+STKCONST s_8[] = "type/";
+STKCONST s_9[] = "include/";
+STKCONST s_10[] = "directory/";
+STKCONST s_11[] = " Win32 ";
+STKCONST s_12[] = " Unimplemented file prediction ";
+STKCONST s_13[] = "standard input:";
+STKCONST s_14[] = "Include";
+STKCONST s_15[] = "Open";
+STKCONST s_16[] = "View";
+STKCONST s_17[] = "Edit";
+STKCONST s_18[] = "Drop";
+STKCONST s_19[] = "Icon";
+STKCONST s_20[] = "Title";
+
 static void
 exec_extension (char *filename, char *data, char *drops, int *move_dir, int start_line)
 {
@@ -103,7 +126,7 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
     file_name = strdup (tmpnam (NULL));
 
     if ((cmd_file = fopen (file_name, "w+")) == NULL){
-	message (1, " Error ", " Can't create temporary command file \n %s ",
+	message (1, SD(s_0), SD(s_1),
 		 unix_error_string (errno));
 	return;
     }
@@ -249,7 +272,7 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
 	if (vfs_current_is_local ())
 	    shell_execute (file_name, 1);
 	else
-	    message (1, " Warning ", " Can't execute commands on a Virtual File System directory ");
+	    message (1, SD(s_2), SD(s_3));
 #endif
     }
     unlink (file_name);
@@ -316,7 +339,7 @@ char *regex_command (char *filename, char *action, char *drops, int *move_dir)
 #endif    
 
     /* Check for the special View:%d parameter */
-    if (action && strncmp (action, "View:", 5) == 0){
+    if (action && strncmp (action, SD(s_4), 5) == 0){
 	view_at_line_number = atoi (action + 5);
 	action [4] = 0;
     } else {
@@ -338,9 +361,9 @@ check_stock_mc_ext:
 	    free (buffer);
 	    return 0;
 	}
-	if (!strstr (data, "default/")) {
-	    if (!strstr (data, "regex/") && !strstr (data, "shell/") &&
-	        !strstr (data, "type/")) {
+	if (!strstr (data, SD(s_5))) {
+	    if (!strstr (data, SD(s_6)) && !strstr (data, SD(s_7)) &&
+	        !strstr (data, SD(s_8))) {
 	        free (data);
 	        data = NULL;
 	        if (extension_file == buffer) {
@@ -398,20 +421,20 @@ file as an example of how to write it.\n\
 	    c = *q;
 	    *q = 0;
 	    if (include_target){
-		if ((strncmp (p, "include/", 8) == 0) &&
+		if ((strncmp (p, SD(s_9), 8) == 0) &&
 		    (strncmp (p+8, include_target, include_target_len) == 0))
 		    found = 1;
-	    } else if (!strncmp (p, "regex/", 6)) {
+	    } else if (!strncmp (p, SD(s_6), 6)) {
 	        p += 6;
 	        /* Do not transform shell patterns, you can use shell/ for
 	         * that
 	         */
 	        if (regexp_match (p, filename, match_normal))
 	            found = 1;
-	    } else if (!strncmp (p, "directory/", 10)) {
+	    } else if (!strncmp (p, SD(s_10), 10)) {
 	        if (S_ISDIR (mystat.st_mode) && regexp_match (p+10, filename, match_normal))
 	            found = 1;
-	    } else if (!strncmp (p, "shell/", 6)) {
+	    } else if (!strncmp (p, SD(s_7), 6)) {
 	        p += 6;
 	        if (*p == '.') {
 	            if (!strncmp (p, filename + file_len - (q - p), 
@@ -421,7 +444,7 @@ file as an example of how to write it.\n\
 	            if (q - p == file_len && !strncmp (p, filename, q - p))
 	                found = 1;
 	        }
-	    } else if (!strncmp (p, "type/", 5)) {
+	    } else if (!strncmp (p, SD(s_8), 5)) {
 		int islocal = vfs_file_is_local (filename);
 	        p += 5;
 		
@@ -455,7 +478,7 @@ file as an example of how to write it.\n\
 	    	        }
 	    	    } else {
 #ifdef _OS_NT
-			message (1, " Win32 ", " Unimplemented file prediction ");
+			message (1, SD(s_11), SD(s_12));
 #else
 	    	        int pipehandle, remotehandle;
 	    	        static pid_t p;
@@ -494,7 +517,7 @@ match_file_output:
 	    	    	            content_shift++);
 	    	        } else if (!islocal 
 				   && !strncmp (content_string, 
-						"standard input:", 15)) {
+						SD(s_13), 15)) {
 	    	            for (content_shift = 15;
 	    	                content_string [content_shift] == ' ';
 	    	                content_shift++);
@@ -506,7 +529,7 @@ match_file_output:
 	    		}
 	    	    }
 	        }
-	    } else if (!strncmp (p, "default/", 8)) {
+	    } else if (!strncmp (p, SD(s_5), 8)) {
 	        p += 8;
 	        found = 1;
 	    }
@@ -524,7 +547,7 @@ match_file_output:
     	        if (r != NULL) {
     	            c = *r;
     	            *r = 0;
-		    if (strcmp (p, "Include") == 0){
+		    if (strcmp (p, SD(s_14)) == 0){
 			char *t;
 
 			include_target = p + 8;
@@ -542,13 +565,13 @@ match_file_output:
 			continue;
 		    }
     	            if (action == NULL) {
-    	                if (strcmp (p, "Open") && 
-    	                    strcmp (p, "View") &&
-    	                    strcmp (p, "Edit") &&
-    	                    strcmp (p, "Drop") &&
-    	                    strcmp (p, "Icon") &&
-			    strcmp (p, "Include") &&
-    	                    strcmp (p, "Title")) {
+    	                if (strcmp (p, SD(s_15)) && 
+    	                    strcmp (p, SD(s_16)) &&
+    	                    strcmp (p, SD(s_17)) &&
+    	                    strcmp (p, SD(s_18)) &&
+    	                    strcmp (p, SD(s_19)) &&
+			    strcmp (p, SD(s_14)) &&
+    	                    strcmp (p, SD(s_20))) {
     	                    /* I.e. this is a name of a user defined action */
     	                        static char *q;
     	                        
@@ -561,13 +584,13 @@ match_file_output:
     	                        q = strchr (q, 0);
     	                }
     	                *r = c;
-    	            } else if (!strcmp (action, "Icon")) {
-    	                if (!strcmp (p, "Icon") && to_return == NULL) {
+    	            } else if (!strcmp (action, SD(s_19))) {
+    	                if (!strcmp (p, SD(s_19)) && to_return == NULL) {
     	            	    *r = c;
     	            	    c = *q;
     	            	    *q = 0;
     	                    to_return = strdup (r + 1);
-    	                } else if (!strcmp (p, "Title") && regex_command_title == NULL) {
+    	                } else if (!strcmp (p, SD(s_20)) && regex_command_title == NULL) {
     	            	    *r = c;
     	            	    c = *q;
     	            	    *q = 0;

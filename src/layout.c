@@ -191,6 +191,18 @@ static void _check_split (void)
     }
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "%03d";
+STKCONST s_1[] = " Layout ";
+STKCONST s_2[] = " Panel split ";
+STKCONST s_3[] = " Other options ";
+STKCONST s_4[] = "--";
+STKCONST s_5[] = "%02d";
+STKCONST s_6[] = "lines of output";
+STKCONST s_7[] = "\33]0;mc - %s\7";
+STKCONST s_8[] = "%ith Panel";
+STKCONST s_9[] = "Could not allocate more that %d views\n";
+
 static void update_split (void)
 {
     /* Check split has to be done before testing if it changed, since
@@ -208,12 +220,12 @@ static void update_split (void)
    
     attrset (REVERSE_COLOR);
     dlg_move (layout_dlg, 6, 11);
-    printw ("%03d", _first_panel_size);
+    printw (SD(s_0), _first_panel_size);
     dlg_move (layout_dlg, 6, 20);
     if (_horizontal_split)
-	printw ("%03d", height - _first_panel_size);
+	printw (SD(s_0), height - _first_panel_size);
     else
-	printw ("%03d", COLS - _first_panel_size);
+	printw (SD(s_0), COLS - _first_panel_size);
 }
 
 static int b2left_cback (int action, void *data)
@@ -273,21 +285,21 @@ static int layout_callback (struct Dlg_head *h, int Id, int Msg)
 
 	attrset (COLOR_HOT_NORMAL);
 	dlg_move (h, 1, 24);
-	addstr (" Layout ");
+	addstr (SD(s_1));
 	dlg_move (h, 2, 6);
-	addstr (" Panel split ");
+	addstr (SD(s_2));
 	dlg_move (h, 2, 32);
-	addstr (" Other options ");
+	addstr (SD(s_3));
 	update_split ();
 	dlg_move (h, 6, 16);
-	addstr ("--");
+	addstr (SD(s_4));
 	if (console_flag){
 	    if (old_output_lines != _output_lines){
 		old_output_lines = _output_lines;
 		dlg_move (h, 9, 34);
-		printw ("%02d", _output_lines);
+		printw (SD(s_5), _output_lines);
 		dlg_move (h, 9, 38);
-		addstr ("lines of output");
+		addstr (SD(s_6));
 	    }
 	}
 #endif
@@ -328,7 +340,7 @@ static int layout_callback (struct Dlg_head *h, int Id, int Msg)
 	    if (old_output_lines != _output_lines){
 		old_output_lines = _output_lines;
 		dlg_move (h, 9, 34);
-		printw ("%02d", _output_lines);
+		printw (SD(s_5), _output_lines);
 	    }
 	}
 	break;
@@ -664,7 +676,7 @@ void set_hintbar(char *str)
 {
 #ifndef HAVE_X
     if (xterm_flag && xterm_hintbar) {
-        fprintf (stderr, "\33]0;mc - %s\7", str);
+        fprintf (stderr, SD(s_7), str);
     } else
 #endif
     {
@@ -736,7 +748,7 @@ char *get_nth_panel_name (int num)
     else if (num == 1)
         return "New Right Panel";
     else {
-        sprintf (buffer, "%ith Panel", num);
+        sprintf (buffer, SD(s_8), num);
         return buffer;
     }
 }
@@ -763,7 +775,7 @@ void set_display_type (int num, int type)
     x =y = cols = lines = 0;
     old_widget = 0;
     if (num >= MAX_VIEWS){
-	fprintf (stderr, "Could not allocate more that %d views\n", MAX_VIEWS);
+	fprintf (stderr, SD(s_9), MAX_VIEWS);
 	abort ();
     }
 

@@ -48,6 +48,9 @@ static struct dirhist_entry *iter;
 /* the field used for loading/saving data from the profile */
 static char *dirhist_name = "Directory history";
 
+#include "mkstk.h"
+STKCONST s_0[] = "%d";
+
 void
 directory_history_load (void)
 {
@@ -56,7 +59,7 @@ directory_history_load (void)
     int  i;
     
     for (i = 0; i < DIRECTORY_HISTORY_LOAD_COUNT; i++){
-	sprintf (entry_name, "%d", i);
+	sprintf (entry_name, SD(s_0), i);
 	value = get_profile_string (dirhist_name, entry_name, "", profile_name);
 	if (!(value || *value))
 	    continue;
@@ -77,7 +80,7 @@ directory_history_save (void)
 	dir = directory_history_get_next ();
 	if (!dir)
 	    break;
-	sprintf (entry_name, "%d", i);
+	sprintf (entry_name, SD(s_0), i);
 	WritePrivateProfileString (dirhist_name, entry_name, dir, profile_name);
     }
 }

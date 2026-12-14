@@ -58,6 +58,27 @@ static int max_cols;
 static int menu_lines;
 static int debug_flag = 0;
 static int debug_error = 0;
+#include "mkstk.h"
+STKCONST s_0[] = "view";
+STKCONST s_1[] = "ascii";
+STKCONST s_2[] = "hex";
+STKCONST s_3[] = "nroff";
+STKCONST s_4[] = "unformated";
+STKCONST s_5[] = "cd";
+STKCONST s_6[] = "var{";
+STKCONST s_7[] = " Format error on file Extensions File ";
+STKCONST s_8[] = " Error ";
+STKCONST s_9[] = " Invalid shell pattern defination \"%c\". ";
+STKCONST s_10[] = " Debug ";
+STKCONST s_11[] = " ERROR: ";
+STKCONST s_12[] = " True:  ";
+STKCONST s_13[] = " False: ";
+STKCONST s_14[] = " \n";
+STKCONST s_15[] = " Can't create temporary command file \n %s ";
+STKCONST s_16[] = " Oops... ";
+STKCONST s_17[] = " I can't run programs while logged on a non local directory ";
+STKCONST s_18[] = " Can't open file %s \n %s ";
+
 extern char *search_string (char *, char *);
 
 /* Formats defined:
@@ -82,20 +103,20 @@ extern char *search_string (char *, char *);
 int check_format_view (char *p)
 {
     char *q = p;
-    if (!strncmp (p, "view", 4)){
+    if (!strncmp (p, SD(s_0), 4)){
     	q += 4;
     	if (*q == '{'){
     	    for (q++;*q && *q != '}';q++){
-    	    	if (!strncmp (q, "ascii", 5)){
+    	    	if (!strncmp (q, SD(s_1), 5)){
     	    	    default_hex_mode = 0;
     	    	    q += 4;
-    	    	} else if (!strncmp (q, "hex", 3)){
+    	    	} else if (!strncmp (q, SD(s_2), 3)){
     	    	    default_hex_mode = 1;
     	    	    q += 2;
-    	    	} else if (!strncmp (q, "nroff", 5)){
+    	    	} else if (!strncmp (q, SD(s_3), 5)){
     	    	    default_nroff_flag = 1;
     	    	    q += 4;
-    	    	} else if (!strncmp (q, "unformated", 10)){
+    	    	} else if (!strncmp (q, SD(s_4), 10)){
     	    	    default_nroff_flag = 0;
     	    	    q += 9;
     	    	} 
@@ -110,7 +131,7 @@ int check_format_view (char *p)
 
 int check_format_cd (char *p)
 {
-    if (!strncmp (p, "cd", 2))
+    if (!strncmp (p, SD(s_5), 2))
     	return 3;
     else
     	return 0;
@@ -128,7 +149,7 @@ int check_format_var (char *p, char **v)
     
     *v = 0;
     dots = 0;
-    if (!strncmp (p, "var{", 4)){
+    if (!strncmp (p, SD(s_6), 4)){
 	for (q += 4; *q && *q != '}'; q++){
 	    if (*q == ':')
 		dots = q+1;
@@ -139,7 +160,7 @@ int check_format_var (char *p, char **v)
 
 	if (!dots || dots == q+5){
 	    message (1,
-		     " Format error on file Extensions File ",
+		     SD(s_7),
 		     !dots ? " The %%var macro does not have a default "
 		     :       " The %%var macros does not have a variable " );
 	    return 0;
@@ -248,7 +269,7 @@ char *check_patterns (char *p)
 	if (value == 0 || value == 1)
 	    easy_patterns = value;
 	else
-	    message (1, " Error ", " Invalid shell pattern defination \"%c\". ", value + '0');
+	    message (1, SD(s_8), SD(s_9), value + '0');
     }
     while (*p == '\n' || *p == '\t' || *p == ' ') p++;
     return p;
@@ -380,7 +401,7 @@ void debug_out (char *start, char *end, int cond)
 	    len = strlen (msg);
 	    if (len)
 		msg [len - 1] = 0;
-	    message (0, " Debug ", msg);
+	    message (0, SD(s_10), msg);
 	    debug_flag = 0;
 	}
     } else {
@@ -389,13 +410,13 @@ void debug_out (char *start, char *end, int cond)
 	    return;
 	/* Save the result of the condition */
 	if (debug_error){
-	    strcat (msg, " ERROR: ");
+	    strcat (msg, SD(s_11));
 	    debug_error = 0;
 	}
 	else if (cond)
-	    strcat (msg, " True:  ");
+	    strcat (msg, SD(s_12));
 	else
-	    strcat (msg, " False: ");
+	    strcat (msg, SD(s_13));
 	/* Copy condition statement */
 	len = strlen (msg);
 	if (end == NULL){
@@ -409,7 +430,7 @@ void debug_out (char *start, char *end, int cond)
 	    }
 	    msg [len] = 0;
 	}
-	strcat (msg, " \n");
+	strcat (msg, SD(s_14));
     }
 }
 
@@ -490,7 +511,7 @@ void execute_menu_command (char *s)
     file_name = copy_strings (file_name, ".cmd", NULL);
 #endif
     if ((cmd_file = fopen (file_name, "w+")) == NULL){
-	message (1, " Error ", " Can't create temporary command file \n %s ",
+	message (1, SD(s_8), SD(s_15),
 		 unix_error_string (errno));
 	return;
     }
@@ -566,8 +587,8 @@ void user_menu_cmd (void)
     
     accept_entry = 1;
     if (!vfs_current_is_local ()){
-	message (1, " Oops... ",
-	    " I can't run programs while logged on a non local directory ");
+	message (1, SD(s_16),
+	    SD(s_17));
 	return;
     }
     
@@ -578,7 +599,7 @@ void user_menu_cmd (void)
     }
 
     if ((data = load_file (menu)) == NULL){
-	message (1, " Error ", " Can't open file %s \n %s ",
+	message (1, SD(s_8), SD(s_18),
 		 menu, unix_error_string (errno));
 	free (menu);
 	return;

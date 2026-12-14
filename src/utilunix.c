@@ -112,6 +112,15 @@ static void i_cache_add (int id, int_cache *cache, int size, char *text,
     *last = ((*last)+1) % size;
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "%d";
+STKCONST s_1[] = "\n\nfork () = -1\n";
+STKCONST s_2[] = " Warning ";
+STKCONST s_3[] = " Pipe failed ";
+STKCONST s_4[] = " Dup failed ";
+STKCONST s_5[] = " %s \n %s ";
+STKCONST s_6[] = "../";
+
 char *get_owner (int uid)
 {
     struct passwd *pwd;
@@ -128,7 +137,7 @@ char *get_owner (int uid)
 	return pwd->pw_name;
     }
     else {
-	sprintf (ibuf, "%d", uid);
+	sprintf (ibuf, SD(s_0), uid);
 	return ibuf;
     }
 }
@@ -148,7 +157,7 @@ char *get_group (int gid)
 	i_cache_add (gid, gid_cache, GID_CACHE_SIZE, grp->gr_name, &gid_last);
 	return grp->gr_name;
     } else {
-	sprintf (gbuf, "%d", gid);
+	sprintf (gbuf, SD(s_0), gid);
 	return gbuf;
     }
 }
@@ -179,7 +188,7 @@ int my_system (int as_shell_command, const char *shell, const char *command)
     sigaction (SIGTSTP, &startup_handler, &save_stop);
 
     if ((pid = fork ()) < 0){
-	fprintf (stderr, "\n\nfork () = -1\n");
+	fprintf (stderr, SD(s_1));
 	return -1;
     }
     if (pid == 0){
@@ -287,11 +296,11 @@ static int old_error;		/* File descriptor of old standard error */
 void open_error_pipe (void)
 {
     if (pipe (error_pipe) < 0){
-	message (0, " Warning ", " Pipe failed ");
+	message (0, SD(s_2), SD(s_3));
     }
     old_error = dup (2);
     if(old_error < 0 || close(2) || dup (error_pipe[1]) != 2){
-	message (0, " Warning ", " Dup failed ");
+	message (0, SD(s_2), SD(s_4));
 	close (error_pipe[0]);
 	close (error_pipe[1]);
     }
@@ -327,7 +336,7 @@ void close_error_pipe (int error, char *text)
 	message (error, title, msg);
     } else {
 	/* Show given text and possible message from pipe */
-	message (error, title, " %s \n %s ", text, msg);
+	message (error, title, SD(s_5), text, msg);
     }
 }
 
@@ -357,7 +366,7 @@ void check_error_pipe (void)
 	close (error_pipe[0]);
     }
     if (len > 0)
-        message (0, " Warning ", error);
+        message (0, SD(s_2), error);
 }
 
 static struct sigaction ignore, save_intr, save_quit, save_stop;
@@ -542,7 +551,7 @@ char *canonicalize_pathname (char *path)
 	       ../, which we should leave intact. */
 	    if (path[i + 1] == '.' && (path[i + 2] == PATH_SEP || !path[i + 2])) {
 	        while (--start > -1 && path[start] != PATH_SEP);
-	        if (!strncmp (path + start + 1, "../", 3))
+	        if (!strncmp (path + start + 1, SD(s_6), 3))
 	            continue;
 	        strcpy (path + start + 1, path + i + 2);
 	        i = start;

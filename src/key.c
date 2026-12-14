@@ -189,11 +189,18 @@ void channels_down (void)
     disabled_channels ++;
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "Error: channels_up called with disabled_channels = 0\n";
+STKCONST s_1[] = "TERM";
+STKCONST s_2[] = "iris-ansi";
+STKCONST s_3[] = "xterm";
+STKCONST s_4[] = "Internal error\n";
+
 void channels_up (void)
 {
     if (!disabled_channels)
 	fprintf (stderr,
-		 "Error: channels_up called with disabled_channels = 0\n");
+		 SD(s_0));
     disabled_channels--;
 }
 
@@ -250,14 +257,14 @@ void define_sequences (key_define_t *kd)
 void init_key (void)
 {
 #ifndef HAVE_XVIEW
-    char *term = (char *) getenv ("TERM");
+    char *term = (char *) getenv (SD(s_1));
     
     /* This has to be the first define_sequence */
     /* So, we can assume that the first keys member has ESC */
     define_sequences (mc_default_keys);
     
     /* Terminfo on irix does not have some keys */
-    if ((!strncmp (term, "iris-ansi", 9)) || (!strncmp (term, "xterm", 5)))
+    if ((!strncmp (term, SD(s_2), 9)) || (!strncmp (term, SD(s_3), 5)))
 	define_sequences (xterm_key_defines);
     
     define_sequences (mc_bindings);
@@ -531,7 +538,7 @@ int get_key_code (int no_delay)
 		        GET_TIME (esctime);
 		        if (this == NULL) {
 		            /* Shouldn't happen */
-		            fprintf (stderr, "Internal error\n");
+		            fprintf (stderr, SD(s_4));
 		            exit (1);
 		        }
 		        goto nodelay_try_again;

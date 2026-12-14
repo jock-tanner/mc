@@ -136,6 +136,9 @@ void SLexpand_escaped_string (register char *s, register char *t,
 }
 
 
+#include "mkstk.h"
+STKCONST s_0[] = "%d";
+
 int SLang_extract_token (char **linep, char *word_parm, int byte_comp)
 {
    register char ch, *line, *word = word_parm;
@@ -181,7 +184,7 @@ int SLang_extract_token (char **linep, char *word_parm, int byte_comp)
 	     if (*line++ == '\'')
 	       {
 		  --word;
-		  sprintf(word, "%d", (int) ((unsigned char) ch));
+		  sprintf(word, SD(s_0), (int) ((unsigned char) ch));
 		  word += strlen (word);  ch = '\'';
 	       }
 	     else SLang_Error = SYNTAX_ERROR;

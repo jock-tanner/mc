@@ -45,6 +45,10 @@ typedef struct Fkey_Table_List {
     int    has_labels;
 } Fkey_Table_List;
 
+#include "mkstk.h"
+STKCONST s_0[] = "%4d %cb";
+STKCONST s_1[] = "%4d b ";
+
 static Fkey_Table_List *fkey_table_list = NULL;
 
 /* Width of output is always seven characters */
@@ -59,9 +63,9 @@ void sprint_bytesize (char *buffer, int size, int scale)
 	}
     }
     if (scale > 0)
-	sprintf (buffer, "%4d %cb", size, scales[scale]);
+	sprintf (buffer, SD(s_0), size, scales[scale]);
     else
-	sprintf (buffer, "%4d b ", size);
+	sprintf (buffer, SD(s_1), size);
 }
 
 void print_bytesize (int size, int scale)

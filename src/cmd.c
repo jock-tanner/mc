@@ -106,6 +106,32 @@ int use_internal_edit = 0;
 /* defined in this file may receive a 0 parameter if they are invoked */
 /* The drop down menu */
 
+#include "mkstk.h"
+STKCONST s_0[] = "View:%d";
+STKCONST s_1[] = "View";
+STKCONST s_2[] = "PAGER";
+STKCONST s_3[] = " Error ";
+STKCONST s_4[] = " Can not fetch a local copy of %s ";
+STKCONST s_5[] = "EDITOR";
+STKCONST s_6[] = "  %s  ";
+STKCONST s_7[] = "..";
+STKCONST s_8[] = "  Malformed regular expression  ";
+STKCONST s_9[] = " Both panels should be on the listing view mode to use this command ";
+STKCONST s_10[] = " The command history is empty ";
+STKCONST s_11[] = " Not an xterm or Linux console; \n the panels cannot be toggled. ";
+STKCONST s_12[] = "\033>";
+STKCONST s_13[] = "Type `exit' to return to the Midnight Commander\n\r\n\r";
+STKCONST s_14[] = "\033=";
+STKCONST s_15[] = " Couldn't stat %s \n %s ";
+STKCONST s_16[] = " link: %s ";
+STKCONST s_17[] = " symlink: %s ";
+STKCONST s_18[] = " edit symlink: %s ";
+STKCONST s_19[] = " relative symlink: %s ";
+STKCONST s_20[] = " Host name ";
+STKCONST s_21[] = " Error while looking up IP address ";
+STKCONST s_22[] = "Show directory sizes";
+STKCONST s_23[] = "Pipe close failed";
+
 WPanel *get_a_panel (WPanel *panel)
 {
     if (panel)
@@ -155,9 +181,9 @@ int view_file_at_line (char *filename, int plain_view, int internal, int start_l
 	static char view_entry [32];
 
 	if (start_line != 0)
-	    sprintf (view_entry, "View:%d", start_line);
+	    sprintf (view_entry, SD(s_0), start_line);
 	else
-	    strcpy (view_entry, "View");
+	    strcpy (view_entry, SD(s_1));
 	
 	if (!regex_command (filename, view_entry, NULL, &move_dir)){
 	    view (0, filename, &move_dir, start_line);
@@ -167,7 +193,7 @@ int view_file_at_line (char *filename, int plain_view, int internal, int start_l
 	char *localcopy;
 	
 	if (!viewer){
-	    viewer = getenv ("PAGER");
+	    viewer = getenv (SD(s_2));
 	    if (!viewer)
 		viewer = "view";
 	}
@@ -175,7 +201,7 @@ int view_file_at_line (char *filename, int plain_view, int internal, int start_l
 	if (!vfs_file_is_local (filename)){
 	    localcopy = mc_getlocalcopy (filename);
 	    if (localcopy == NULL){
-		message (1, " Error ", " Can not fetch a local copy of %s ", filename);
+		message (1, SD(s_3), SD(s_4), filename);
 		return 0;
 	    }
 	    execute_internal (viewer, localcopy);
@@ -290,7 +316,7 @@ void do_edit (const char *what)
     }
 #endif
     if (!editor){
-	editor = getenv ("EDITOR");
+	editor = getenv (SD(s_5));
 	if (!editor)
 	    editor = get_default_editor ();
     }
@@ -357,7 +383,7 @@ void mkdir_cmd (WPanel *panel)
 	return;
     }
     free (dir);
-    message (1, " Error ", "  %s  ", unix_error_string (errno));
+    message (1, SD(s_3), SD(s_6), unix_error_string (errno));
 }
 
 void delete_cmd (void)
@@ -486,7 +512,7 @@ void select_cmd (void)
     }
 
     for (i = 0; i < cpanel->count; i++){
-        if (!strcmp( cpanel->dir.list [i].fname, ".."))
+        if (!strcmp( cpanel->dir.list [i].fname, SD(s_7)))
             continue;
 	if (S_ISDIR (cpanel->dir.list [i].buf.st_mode)){
 	    if (!dirflag)
@@ -497,7 +523,7 @@ void select_cmd (void)
 	}
 	c = regexp_match (reg_exp_t, cpanel->dir.list [i].fname, match_file);
 	if (c == -1){
-	    message (1, " Error ", "  Malformed regular expression  ");
+	    message (1, SD(s_3), SD(s_8));
 	    free (reg_exp);
 	    return;
 	}
@@ -532,7 +558,7 @@ void unselect_cmd (void)
         reg_exp_t [strlen(reg_exp_t) - 1] = 0;
     }
     for (i = 0; i < cpanel->count; i++){
-        if (!strcmp( cpanel->dir.list [i].fname, "..")) 
+        if (!strcmp( cpanel->dir.list [i].fname, SD(s_7))) 
             continue;
 	if (S_ISDIR (cpanel->dir.list [i].buf.st_mode)){
 	    if (!dirflag)
@@ -543,7 +569,7 @@ void unselect_cmd (void)
         }
 	c = regexp_match (reg_exp_t, cpanel->dir.list [i].fname, match_file);
 	if (c == -1){
-	    message (1, " Error ", "  Malformed regular expression  ");
+	    message (1, SD(s_3), SD(s_8));
 	    free (reg_exp);
 	    return;
 	}
@@ -777,7 +803,7 @@ void compare_dirs_cmd (void)
 	paint_panel (cpanel);
 	paint_panel (opanel);
     } else {
-	message (1, " Error ", " Both panels should be on the listing view mode to use this command ");
+	message (1, SD(s_3), SD(s_9));
     }
 }
 
@@ -791,7 +817,7 @@ void history_cmd (void)
 	    input_w (cmdline)->need_push = 0;
     }
     if (!input_w (cmdline)->history){
-	message (1, " Error ", " The command history is empty ");
+	message (1, SD(s_3), SD(s_10));
 	return;
     }
     current = input_w (cmdline)->history;
@@ -849,8 +875,7 @@ void view_other_cmd (void)
 #endif
     if (!xterm_flag && !console_flag && !use_subshell){
 	if (message_flag)
-	    message (1, " Error ", " Not an xterm or Linux console; \n"
-				   " the panels cannot be toggled. ");
+	    message (1, SD(s_3), SD(s_11));
 	message_flag = FALSE;
     } else {
 #ifndef HAVE_X
@@ -863,7 +888,7 @@ void view_other_cmd (void)
 	}
 
 	if (alternate_plus_minus && (console_flag || xterm_flag)) {
-	    fprintf (stderr, "\033>"); fflush (stderr);
+	    fprintf (stderr, SD(s_12)); fflush (stderr);
 	}
 #ifndef HAVE_SLANG
 	/* With slang we don't want any of this, since there
@@ -889,7 +914,7 @@ void view_other_cmd (void)
 	{
 	    if (output_starts_shell){
 		fprintf (stderr,
-		 "Type `exit' to return to the Midnight Commander\n\r\n\r");
+		 SD(s_13));
 		my_system (1, shell, NULL);
 	    } else
 		get_key_code (0);
@@ -901,7 +926,7 @@ void view_other_cmd (void)
 	    do_enter_ca_mode ();
 	    
 	if (alternate_plus_minus && (console_flag || xterm_flag)) {
-	    fprintf (stderr, "\033="); fflush (stderr);
+	    fprintf (stderr, SD(s_14)); fflush (stderr);
 	}
 	reset_prog_mode ();
 	
@@ -940,7 +965,7 @@ static void do_link (int symbolic_link)
     if (!symbolic_link){
 	stat_r = mc_stat (selection (cpanel)->fname, &s);
 	if (stat_r != 0){
-	    message (1, " Error ", " Couldn't stat %s \n %s ",
+	    message (1, SD(s_3), SD(s_15),
 		     selection (cpanel)->fname, unix_error_string (errno));
 	    return;
 	}
@@ -961,7 +986,7 @@ static void do_link (int symbolic_link)
 	}
 	save_cwds_stat ();
 	if (-1 == mc_link (selection (cpanel)->fname, dest))
-	    message (1, " Error ", " link: %s ", unix_error_string (errno));
+	    message (1, SD(s_3), SD(s_16), unix_error_string (errno));
     } else {
 #ifdef OLD_SYMLINK_VERSION
         symlink_dialog (selection (cpanel)->fname, "", &dest, &src);
@@ -994,7 +1019,7 @@ static void do_link (int symbolic_link)
 	    if (*src) {
 	        save_cwds_stat ();
 	        if (-1 == mc_symlink (dest, src))
-		    message (1, " Error ", " symlink: %s ",
+		    message (1, SD(s_3), SD(s_17),
 			     unix_error_string (errno));
 	    }
 	    free (src);
@@ -1032,7 +1057,7 @@ void edit_symlink_cmd (void)
 		    save_cwds_stat ();
 		    mc_unlink (p);
 		    if (-1 == mc_symlink (dest, p))
-		        message (1, " Error ", " edit symlink: %s ",
+		        message (1, SD(s_3), SD(s_18),
 				 unix_error_string (errno));
 		    update_panels (UP_OPTIMIZE, UP_KEEPSEL, UP_KEEPSEL);
 		    repaint_screen ();
@@ -1051,7 +1076,7 @@ void other_symlink_cmd (void)
     if (get_other_type () != view_listing)
         return;
 
-    if (!strcmp (selection (opanel)->fname, ".."))
+    if (!strcmp (selection (opanel)->fname, SD(s_7)))
         return;
     p = concat_dir_and_file (cpanel->cwd, selection (cpanel)->fname);
     r = concat_dir_and_file (opanel->cwd, selection (cpanel)->fname);
@@ -1068,7 +1093,7 @@ void other_symlink_cmd (void)
 		if (s) {
 		    save_cwds_stat ();
 		    if (-1 == mc_symlink (dest, s))
-		        message (1, " Error ", " relative symlink: %s ",
+		        message (1, SD(s_3), SD(s_19),
 				 unix_error_string (errno));
 		    update_panels (UP_OPTIMIZE, UP_KEEPSEL, UP_KEEPSEL);
 		    repaint_screen ();
@@ -1164,7 +1189,7 @@ void source_routing (void)
 
     hp = gethostbyname (source);
     if (!hp){
-	message (1, " Host name ", " Error while looking up IP address ");
+	message (1, SD(s_20), SD(s_21));
 	return;
     }
     source_route = *((int *)hp->h_addr);
@@ -1229,7 +1254,7 @@ void dirsizes_cmd (void)
     p = strchr (cmd, 0);
     for (i = 0; i < panel->count; i++)
         if (S_ISDIR (panel->dir.list [i].buf.st_mode) && 
-            strcmp (panel->dir.list [i].fname, "..")) {
+            strcmp (panel->dir.list [i].fname, SD(s_7))) {
             strcpy (p, panel->dir.list [i].fname);
             p = strchr (p, 0);
             *(p++) = ' ';
@@ -1268,7 +1293,7 @@ void dirsizes_cmd (void)
 	free (p);
         if (pclose (f) < 0)
 #ifndef SCO_FLAVOR
-	    message (0, "Show directory sizes", "Pipe close failed");
+	    message (0, SD(s_22), SD(s_23));
 	else
 #else /* SCO_FLAVOR */
  	/* 

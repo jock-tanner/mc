@@ -367,6 +367,17 @@ void tree_remove_entry (WTree *tree, char *name)
     remove_entry (tree, base);
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "%d %s\n";
+STKCONST s_1[] = "%s\n";
+STKCONST s_2[] = "Copy \"%s\" directory to:";
+STKCONST s_3[] = "Move \"%s\" directory to:";
+STKCONST s_4[] = " Error ";
+STKCONST s_5[] = " Can't stat the destination \n %s ";
+STKCONST s_6[] = " The destination isn't a directory ";
+STKCONST s_7[] = "  Delete %s?  ";
+STKCONST s_8[] = " Can't chdir to \"%s\" \n %s ";
+
 void tree_destroy (WTree *tree)
 {
     tree_entry *current, *old;
@@ -595,9 +606,9 @@ void save_tree (WTree *tree)
     while (current){
 	if (current->prev && (common = str_common (current->prev->name, current->name)) > 2)
 	    /* Clear-text compression */
-	    i = fprintf (file, "%d %s\n", common, current->name + common);
+	    i = fprintf (file, SD(s_0), common, current->name + common);
 	else
-	    i = fprintf (file, "%s\n", current->name);
+	    i = fprintf (file, SD(s_1), current->name);
 	if (i == EOF){
 	    fprintf (stderr, "Can't write to the " MC_TREE " file:\n%s\n",
 		 unix_error_string (errno));
@@ -1062,7 +1073,7 @@ void tree_copy (WTree *tree, char *default_dest)
 
     if (!tree->selected_ptr)
 	return;
-    sprintf (cmd_buf, "Copy \"%s\" directory to:",
+    sprintf (cmd_buf, SD(s_2),
 	     name_trunc (tree->selected_ptr->name, 60));
     dest = input_expand_dialog (" Copy ", cmd_buf, default_dest);
     if (!dest || !*dest){
@@ -1092,20 +1103,20 @@ void tree_move (WTree *tree, char *default_dest)
 
     if (!tree->selected_ptr)
 	return;
-    sprintf (cmd_buf, "Move \"%s\" directory to:",
+    sprintf (cmd_buf, SD(s_3),
 	     name_trunc (tree->selected_ptr->name, 60));
     dest = input_expand_dialog (" Move ", cmd_buf, default_dest);
     if (!dest || !*dest){
 	return;
     }
     if (stat (dest, &buf)){
-	message (1, " Error ", " Can't stat the destination \n %s ",
+	message (1, SD(s_4), SD(s_5),
 		 unix_error_string (errno));
 	free (dest);
 	return;
     }
     if (!S_ISDIR (buf.st_mode)){
-	message (1, " Error ", " The destination isn't a directory ");
+	message (1, SD(s_4), SD(s_6));
 	free (dest);
 	return;
     }
@@ -1154,7 +1165,7 @@ static int tree_rmdir_cmd (WTree *tree)
 
 	    cmd_buf = xmalloc (strlen (tree->selected_ptr->name) + 20,
 			       "tree, rmdir_cmd");
-	    sprintf (cmd_buf, "  Delete %s?  ", tree->selected_ptr->name);
+	    sprintf (cmd_buf, SD(s_7), tree->selected_ptr->name);
 	    result = query_dialog (" Delete ", cmd_buf, 3, 2, " Yes ", " No ");
 	    free (cmd_buf);
 	    if (result != 0){
@@ -1273,7 +1284,7 @@ static void chdir_sel (WTree *tree)
 	paint_panel (cpanel);
 	select_item (cpanel);
     } else {
-	message (1, " Error ", " Can't chdir to \"%s\" \n %s ",
+	message (1, SD(s_4), SD(s_8),
 		 tree->selected_ptr->name, unix_error_string (errno));
     }
     change_panel ();

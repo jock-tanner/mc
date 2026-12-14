@@ -145,6 +145,20 @@ int msglen (char *text, int *lines)
     return max;
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "name_trunc: too big";
+STKCONST s_1[] = "%ld%s";
+STKCONST s_2[] = "----------";
+STKCONST s_3[] = "ftp://";
+STKCONST s_4[] = "/~";
+STKCONST s_5[] = "mc:";
+STKCONST s_6[] = "memory exhausted (%d)\n";
+STKCONST s_7[] = "%d";
+STKCONST s_8[] = "%s=%s";
+STKCONST s_9[] = "%s (%d)";
+STKCONST s_10[] = "0123456789;?";
+STKCONST s_11[] = "../";
+
 char *trim (char *s, char *d, int len)
 {
     int source_len = strlen (s);
@@ -176,7 +190,7 @@ char *name_trunc (char *txt, int trunc_len)
 	txt = PATH_SEP_STR;
     
     if (trunc_len > sizeof (x)-1){
-	fprintf (stderr, "name_trunc: too big");
+	fprintf (stderr, SD(s_0));
 	trunc_len = sizeof (x)-1;
     }
     txt_len = strlen (txt);
@@ -212,7 +226,7 @@ char *size_trunc (long int size)
 	    xtra = "Mb";
 	}
     }
-    sprintf (x, "%ld%s", (size/divisor), xtra);
+    sprintf (x, SD(s_1), (size/divisor), xtra);
     return x;
 }
 
@@ -254,7 +268,7 @@ char *string_perm (mode_t mode_bits)
 {
     static char mode [11];
 
-    strcpy (mode, "----------");
+    strcpy (mode, SD(s_2));
     if (ismode (mode_bits, S_IFDIR)) mode [0] = 'd';
 #ifdef S_IFSOCK
     if (ismode (mode_bits, S_IFSOCK)) mode [0] = 's';
@@ -290,7 +304,7 @@ char *strip_home(char *dir)
 	return newdir;
     } 
 #ifdef USE_NETCODE    
-    else if (!strncmp (dir, "ftp://", 6)) {
+    else if (!strncmp (dir, SD(s_3), 6)) {
         if ((p = strchr (dir + 6, PATH_SEP)) != NULL) {
             *p = 0;
             if ((q = ftpfs_gethome (dir)) == NULL)
@@ -298,12 +312,12 @@ char *strip_home(char *dir)
             *p = PATH_SEP;
             if (q != NULL && strcmp (q, PATH_SEP_STR) && !strncmp (p, q, strlen (q) - 1)) {
                 strncpy (newdir, dir, p - dir);
-                strcpy (newdir + (p - dir), "/~");
+                strcpy (newdir + (p - dir), SD(s_4));
                 strcat (newdir, p + strlen (q) - 1);
                 return newdir;
             }
         }
-    } else if (!strncmp (dir, "mc:", 3)) {
+    } else if (!strncmp (dir, SD(s_5), 3)) {
         char  *pth = (dir[3] == '/' && dir[4] == '/') ? dir + 5 : dir + 3;
 
         if ((p = strchr (pth, PATH_SEP)) != NULL) {
@@ -313,7 +327,7 @@ char *strip_home(char *dir)
             *p = PATH_SEP;
             if (q != NULL && strcmp (q, PATH_SEP_STR) && !strncmp (p, q, strlen (q) - 1)) {
                 strncpy (newdir, dir, p - dir);
-                strcpy (newdir + (p - dir), "/~");
+                strcpy (newdir + (p - dir), SD(s_4));
                 strcat (newdir, p + strlen (q) - 1);
                 free (q);
                 return newdir;
@@ -479,7 +493,7 @@ void *do_xmalloc (int size)
     void *m = malloc (size);
 
     if (!m){
-	fprintf (stderr, "memory exhausted (%d)\n", size);
+	fprintf (stderr, SD(s_6), size);
 	exit (1);
     }
     return m;
@@ -495,7 +509,7 @@ int set_int (char *file, char *key, int value)
 {
     static char buffer [6];
 
-    sprintf (buffer,  "%d", value);
+    sprintf (buffer,  SD(s_7), value);
     return WritePrivateProfileString (app_text, key, buffer, file);
 }
 
@@ -629,7 +643,7 @@ void my_putenv (char *name, char *data)
     char *full;
 
     full = xmalloc (strlen (name) + strlen (data) + 2, "util, my_putenv");
-    sprintf (full, "%s=%s", name, data);
+    sprintf (full, SD(s_8), name, data);
     putenv (full);
     /* WARNING: NEVER FREE THE full VARIABLE!!!!!!!!!!!!!!!!!!!!!!!! */
     /* It is used by putenv. Freeing it will corrupt the environment */
@@ -678,7 +692,7 @@ char *unix_error_string (int error_num)
     else
 	error_msg = "strange errno";
 #endif
-    sprintf (buffer, "%s (%d)", error_msg, error_num);
+    sprintf (buffer, SD(s_9), error_msg, error_num);
     return buffer;
 }
 
@@ -770,7 +784,7 @@ char *strip_ctrl_codes (char *s)
 	} else {
 	    ++j;
 	    if (s [i+j++] == '[')
-		while (strchr ("0123456789;?", s [i+j++]))
+		while (strchr (SD(s_10), s [i+j++]))
 		    /* Skip the control sequence's arguments */ ;
 	    --i;
 	}
@@ -1120,7 +1134,7 @@ char *diff_two_paths (char *first, char *second)
 	p = buf = xmalloc (currlen, "diff 2 paths");
 	prevlen = currlen;
 	for (; i >= 0; i--, p += 3)
-	  strcpy (p, "../");
+	  strcpy (p, SD(s_11));
 	strcpy (p, q);
     }
     free (first);

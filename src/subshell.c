@@ -198,6 +198,30 @@ static void sigusr1_handler (int sig)
 }
 #endif
 
+#include "mkstk.h"
+STKCONST s_0[] = "/zsh";
+STKCONST s_1[] = "/tcsh";
+STKCONST s_2[] = "/bash";
+STKCONST s_3[] = "BASH";
+STKCONST s_4[] = "pty_open_master";
+STKCONST s_5[] = "couldn't open slave side of pty (%s)\n\r";
+STKCONST s_6[] = "/tmp/mc.pipe.%d";
+STKCONST s_7[] = "Couldn't open named pipe %s\n";
+STKCONST s_8[] = " PROMPT_COMMAND='pwd>&%d;kill -STOP $$'\n";
+STKCONST s_9[] = "precmd(){ pwd>&%d;kill -STOP $$ }\n";
+STKCONST s_10[] = "alias precmd 'echo $cwd>>%s;kill -STOP $$'\n";
+STKCONST s_11[] = " echo -n Jobs:>/tmp/mc.pipe.%d;jobs>/tmp/mc.pipe.%d;kill -STOP $$\n";
+STKCONST s_12[] = " echo -n Jobs:>&%d;jobs>&%d;kill -STOP $$\n";
+STKCONST s_13[] = "\rWarning: couldn't change to %s.\n\r";
+STKCONST s_14[] = "/dev/ptyp";
+STKCONST s_15[] = "%d";
+STKCONST s_16[] = "open (pty_name, O_RDWR)";
+STKCONST s_17[] = "/dev/ptmx";
+STKCONST s_18[] = "ioctl (pty_slave, I_PUSH, \"ptem\")";
+STKCONST s_19[] = "ioctl (pty_slave, I_PUSH, \"ldterm\")";
+STKCONST s_20[] = "ioctl (pty_slave, I_PUSH, \"ttcompat\")";
+STKCONST s_21[] = "/dev/ptyXX";
+
 void init_subshell (void)
 {
     /* {{{ Local variables */
@@ -221,11 +245,11 @@ void init_subshell (void)
     {
 	/* {{{ Find out what type of shell we have */
 
-	if (strstr (shell, "/zsh"))
+	if (strstr (shell, SD(s_0)))
 	    subshell_type = ZSH;
-	else if (strstr (shell, "/tcsh"))
+	else if (strstr (shell, SD(s_1)))
 	    subshell_type = TCSH;
-	else if (strstr (shell, "/bash") || getenv ("BASH"))
+	else if (strstr (shell, SD(s_2)) || getenv (SD(s_3)))
 	    subshell_type = BASH;
 	else
 	{
@@ -242,14 +266,14 @@ void init_subshell (void)
 	if (subshell_pty == -1)
 	{
 	    fputs (__FILE__": couldn't open master side of pty\n", stderr);
-	    perror ("pty_open_master");
+	    perror (SD(s_4));
 	    use_subshell = FALSE;
 	    return;
 	}
 	pty_slave = pty_open_slave (pty_name);
 	if (pty_slave == -1)
 	{
-	    fprintf (stderr, "couldn't open slave side of pty (%s)\n\r",
+	    fprintf (stderr, SD(s_5),
 		     pty_name);
 	    use_subshell = FALSE;
 	    return;
@@ -267,7 +291,7 @@ void init_subshell (void)
 
 	if (subshell_type == TCSH)
 	{
-	    sprintf (tcsh_fifo, "/tmp/mc.pipe.%d", getpid ());
+	    sprintf (tcsh_fifo, SD(s_6), getpid ());
 	    if (mkfifo (tcsh_fifo, 0600) == -1)
 	    {
 		perror (__FILE__": mkfifo");
@@ -280,7 +304,7 @@ void init_subshell (void)
 	    if ((subshell_pipe[READ] = open (tcsh_fifo, O_RDWR)) == -1 ||
 		(subshell_pipe[WRITE] = open (tcsh_fifo, O_RDWR)) == -1)
 	    {
-		fprintf (stderr, "Couldn't open named pipe %s\n", tcsh_fifo);
+		fprintf (stderr, SD(s_7), tcsh_fifo);
 		perror (__FILE__": open");
 		use_subshell = FALSE;
 		return;
@@ -492,17 +516,17 @@ void init_subshell (void)
 	char precmd[80];
 
 	case BASH:
-	sprintf (precmd, " PROMPT_COMMAND='pwd>&%d;kill -STOP $$'\n",
+	sprintf (precmd, SD(s_8),
 		 subshell_pipe[WRITE]);
 	goto write_it;
 
 	case ZSH:
-	sprintf (precmd, "precmd(){ pwd>&%d;kill -STOP $$ }\n",
+	sprintf (precmd, SD(s_9),
 		 subshell_pipe[WRITE]);
 	goto write_it;
 
 	case TCSH:
-	sprintf (precmd, "alias precmd 'echo $cwd>>%s;kill -STOP $$'\n", tcsh_fifo);
+	sprintf (precmd, SD(s_10), tcsh_fifo);
 
 	write_it:
 	write (subshell_pty, precmd, strlen (precmd));
@@ -701,10 +725,9 @@ int exit_subshell (void)
     else
     {
 	if (subshell_type == TCSH)
-	    sprintf (pty_buffer, " echo -n Jobs:>/tmp/mc.pipe.%d;jobs>/tmp/"
-		     "mc.pipe.%d;kill -STOP $$\n", getpid (), getpid ());
+	    sprintf (pty_buffer, SD(s_11), getpid (), getpid ());
 	else
-	    sprintf (pty_buffer, " echo -n Jobs:>&%d;jobs>&%d;kill -STOP $$\n",
+	    sprintf (pty_buffer, SD(s_12),
 		     subshell_pipe[WRITE], subshell_pipe[WRITE]);
 	write (subshell_pty, pty_buffer, strlen (pty_buffer));
 
@@ -731,7 +754,7 @@ int exit_subshell (void)
     if (quit && subshell_type == TCSH)
     {
 	/* We abuse of pty_buffer here, but it doesn't matter at this stage */
-	sprintf (pty_buffer, "/tmp/mc.pipe.%d", getpid ());
+	sprintf (pty_buffer, SD(s_6), getpid ());
 	if (unlink (pty_buffer) == -1)
 	    perror (__FILE__": couldn't remove named pipe /tmp/mc.pipe.NNN");
     }
@@ -797,7 +820,7 @@ void do_subshell_chdir (char *directory, int do_update, int reset_prompt)
     feed_subshell (QUIETLY, FALSE);
     
     if (subshell_alive && strcmp (subshell_cwd, cpanel->cwd) && strcmp (cpanel->cwd, "."))
-	fprintf (stderr, "\rWarning: couldn't change to %s.\n\r", cpanel->cwd);
+	fprintf (stderr, SD(s_13), cpanel->cwd);
 
     if (reset_prompt)
 	prompt_pos = 0;
@@ -1044,11 +1067,11 @@ static int pty_open_master (char *pty_name)
     int num;
     char *ptr;
 
-    strcpy (pty_name, "/dev/ptyp");
+    strcpy (pty_name, SD(s_14));
     ptr = pty_name+9;
     for (num=0;;num++)
     {
-	sprintf(ptr,"%d",num);	/* surpriiise ... SCO lacks itoa() */
+	sprintf(ptr,SD(s_15),num);	/* surpriiise ... SCO lacks itoa() */
 	/* Try to open master */
 	if ((pty_master = open (pty_name, O_RDWR)) == -1)
 	    if (errno == ENOENT)  /* Different from EIO */
@@ -1082,7 +1105,7 @@ static int pty_open_slave (const char *pty_name)
 	/* chmod (pty_name, S_IRUSR | S_IWUSR | S_IWGRP);   FIXME */
     }
     if ((pty_slave = open (pty_name, O_RDWR)) == -1)
-	perror ("open (pty_name, O_RDWR)");
+	perror (SD(s_16));
     return pty_slave;
 }
 
@@ -1097,7 +1120,7 @@ static int pty_open_master (char *pty_name)
     char *slave_name;
     int pty_master;
 
-    strcpy (pty_name, "/dev/ptmx");
+    strcpy (pty_name, SD(s_17));
     if ((pty_master = open (pty_name, O_RDWR)) == -1
 	|| grantpt (pty_master) == -1		  /* Grant access to slave */
 	|| unlockpt (pty_master) == -1		  /* Clear slave's lock flag */
@@ -1119,7 +1142,7 @@ static int pty_open_slave (const char *pty_name)
 
     if (pty_slave == -1)
     {
-	perror ("open (pty_name, O_RDWR)");
+	perror (SD(s_16));
 	return -1;
     }
 
@@ -1127,7 +1150,7 @@ static int pty_open_slave (const char *pty_name)
     if (!ioctl (pty_slave, I_FIND, "ptem"))
 	if (ioctl (pty_slave, I_PUSH, "ptem") == -1)
 	{
-	    perror ("ioctl (pty_slave, I_PUSH, \"ptem\")");
+	    perror (SD(s_18));
 	    close (pty_slave);
 	    return -1;
 	}
@@ -1135,7 +1158,7 @@ static int pty_open_slave (const char *pty_name)
     if (!ioctl (pty_slave, I_FIND, "ldterm"))
         if (ioctl (pty_slave, I_PUSH, "ldterm") == -1)
 	{
-	    perror ("ioctl (pty_slave, I_PUSH, \"ldterm\")");
+	    perror (SD(s_19));
 	    close (pty_slave);
 	    return -1;
 	}
@@ -1144,7 +1167,7 @@ static int pty_open_slave (const char *pty_name)
     if (!ioctl (pty_slave, I_FIND, "ttcompat"))
         if (ioctl (pty_slave, I_PUSH, "ttcompat") == -1)
 	{
-	    perror ("ioctl (pty_slave, I_PUSH, \"ttcompat\")");
+	    perror (SD(s_20));
 	    close (pty_slave);
 	    return -1;
 	}
@@ -1165,7 +1188,7 @@ static int pty_open_master (char *pty_name)
     int pty_master;
     char *ptr1, *ptr2;
 
-    strcpy (pty_name, "/dev/ptyXX");
+    strcpy (pty_name, SD(s_21));
     for (ptr1 = "pqrstuvwxyzPQRST"; *ptr1; ++ptr1)
     {
 	pty_name [8] = *ptr1;
@@ -1207,7 +1230,7 @@ static int pty_open_slave (const char *pty_name)
 	/* chmod (pty_name, S_IRUSR | S_IWUSR | S_IWGRP);   FIXME */
     }
     if ((pty_slave = open (pty_name, O_RDWR)) == -1)
-	perror ("open (pty_name, O_RDWR)");
+	perror (SD(s_16));
     return pty_slave;
 }
 

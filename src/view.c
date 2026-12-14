@@ -447,6 +447,26 @@ view_ok_to_quit (WView *view)
 
 #endif /* HEX_EDIT */
 
+#include "mkstk.h"
+STKCONST s_0[] = " Error ";
+STKCONST s_1[] = "Missing tk view_percent\n";
+STKCONST s_2[] = "%3d%% ";
+STKCONST s_3[] = "File: %s";
+STKCONST s_4[] = "Offset 0x%08x";
+STKCONST s_5[] = "Col %d";
+STKCONST s_6[] = "%s bytes";
+STKCONST s_7[] = "  [grow]";
+STKCONST s_8[] = "%d.0";
+STKCONST s_9[] = "%d\n";
+STKCONST s_10[] = "%*s";
+STKCONST s_11[] = "%03d";
+STKCONST s_12[] = "%05X";
+STKCONST s_13[] = " Search ";
+STKCONST s_14[] = "Searching %s";
+STKCONST s_15[] = " Search string not found ";
+STKCONST s_16[] = " Invalid regular expression ";
+STKCONST s_17[] = " The current line number is %d.\n Enter the new line number:";
+
 static char *
 set_view_init_error (WView *view, char *msg)
 {
@@ -641,7 +661,7 @@ do_view_init (WView *view, char *_command, char *_file, int start_line)
 
     if (error){
 	if (!view->have_frame){
-	    message (1, " Error ", error);
+	    message (1, SD(s_0), error);
 	    free (error);
 	    return -1;
 	}
@@ -771,7 +791,7 @@ view_status (WView *view)
 static void
 view_percent (WView *view, int p, int w)
 {
-    fprintf (stderr, "Missing tk view_percent\n");
+    fprintf (stderr, SD(s_1));
 }
 #else
 static void
@@ -791,7 +811,7 @@ view_percent (WView *view, int p, int w)
 #endif
     
     widget_move (view, view->have_frame, w - 5);
-    printw ("%3d%% ", percent);
+    printw (SD(s_2), percent);
 }
 
 static void
@@ -805,25 +825,25 @@ view_status (WView *view)
     hline (' ', w);
     if (w > 6){
     	i = w > 24 ? 18 : w - 6;
-    	printw ("File: %s", name_trunc (view->filename ? view->filename:
+    	printw (SD(s_3), name_trunc (view->filename ? view->filename:
 					view->command ? view->command:"", i));
     	if (w > 30){
     	    widget_move (view, view->have_frame, 24);
 #ifdef HEX_EDIT
             if (view->hex_mode)
-                printw ("Offset 0x%08x", view->edit_cursor);
+                printw (SD(s_4), view->edit_cursor);
             else
 #endif /* HEX_EDIT */
-    	    printw ("Col %d", -view->start_col);
+    	    printw (SD(s_5), -view->start_col);
     	}
     	if (w > 60){
 	    widget_move (view, view->have_frame, 42);
-	    printw ("%s bytes", size_trunc (view->s.st_size));
+	    printw (SD(s_6), size_trunc (view->s.st_size));
         }
 	if (w > 70){
 	    printw (" ");
 	    if (view->growing_buffer)
-		addstr ("  [grow]");
+		addstr (SD(s_7));
 	}
         if (w - i > 4)
 #ifdef HEX_EDIT
@@ -923,7 +943,7 @@ flush_line (WView *view)
     /* Setup arguments to the command:
      * $win.v.view insert @$row,0 $view->cache
      */
-    sprintf (str_row, "%d.0", row);
+    sprintf (str_row, SD(s_8), row);
     i = 0;
     av [i++] = text_name;
     av [i++] = "insert";
@@ -966,7 +986,7 @@ void
 view_gotoyx (WView *view, int row, int col)
 {
     if (row != view->current_line){
-	fprintf (stderr, "%d\n", row);
+	fprintf (stderr, SD(s_9), row);
 	flush_line (view);
     }
     view->current_line = row;
@@ -1017,7 +1037,7 @@ display_clean (WView *view, int height, int width)
 		         view->widget.lines, view->widget.cols);
 	for (i = 1; i < height; i++){
 	    widget_move (view, i, 1);
-	    printw ("%*s", width-1, "");
+	    printw (SD(s_10), width-1, "");
 	}
     } else
 	widget_erase ((Widget *) view);
@@ -1075,7 +1095,7 @@ display (WView *view)
 		    r_buff[0] = '*'; 
 	    add_character (view, r_buff[0]);
 	    if ((cl != 0) && (cl % 10) == 0){
-		sprintf(r_buff, "%03d", cl);
+		sprintf(r_buff, SD(s_11), cl);
 		if (ruler == 1)
 		    widget_move (view, row + 1, c - 1);
 		else
@@ -1108,7 +1128,7 @@ display (WView *view)
 	
         for (;row < height && from < view->last_byte; row++){
             /* Print the hex offset */
-            sprintf (hex_buff, "%05X", (int) (from - view->first));
+            sprintf (hex_buff, SD(s_12), (int) (from - view->first));
 	    widget_move (view, row, frame_shift);
             add_string (view, hex_buff);
 	    
@@ -1785,7 +1805,7 @@ search (WView *view, char *text, int (*search)(WView *, char *, char *, int))
     got_interrupt ();
     
     if (verbose){
-	d = message (D_INSERT, " Search ", "Searching %s", text);
+	d = message (D_INSERT, SD(s_13), SD(s_14), text);
 	mc_refresh ();
     }
     ch = 0;
@@ -1875,7 +1895,7 @@ search (WView *view, char *text, int (*search)(WView *, char *, char *, int))
     }
 
     if (!s){
-	message (0, " Search ", " Search string not found ");
+	message (0, SD(s_13), SD(s_15));
 	view->found_len = 0;
     }
 }
@@ -1997,7 +2017,7 @@ hex_search (WView *view, char *text)
     /* Then start the search */
     pos = block_search (view, buffer, block_len);
     if (pos == -1){
-	message (0, " Search ", " Search string not found ");
+	message (0, SD(s_13), SD(s_15));
 	view->found_len = 0;
 	return;
     }
@@ -2030,7 +2050,7 @@ static int regexp_view_search (WView *view, char *pattern, char *string, int mat
 	    old_pattern = 0;
 	}
 	if (regcomp (&r, pattern, REG_EXTENDED|REG_NOSUB)){
-	    message (1, " Error ", " Invalid regular expression ");
+	    message (1, SD(s_0), SD(s_16));
 	    return -1;
 	}
 	old_pattern = strdup (pattern);
@@ -2167,8 +2187,7 @@ goto_line (WView *view)
     for (i = view->first; i < view->start_display; i++)
 	if (get_byte (view, i) == '\n')
 	    oldline ++;
-    sprintf (prompt, " The current line number is %d.\n"
-	             " Enter the new line number:", oldline);
+    sprintf (prompt, SD(s_17), oldline);
     line = input_dialog (" Goto line ", prompt, "");
     if (line){
 	if (*line){

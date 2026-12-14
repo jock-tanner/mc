@@ -150,6 +150,11 @@ slang_shell_mode (void)
     tcsetattr (Read_FD, TCSANOW, &boot_mode);
 }
 
+#include "mkstk.h"
+STKCONST s_0[] = "%s";
+STKCONST s_1[] = "TERM";
+STKCONST s_2[] = "COLORTERM";
+
 void
 slang_shutdown ()
 {
@@ -164,7 +169,7 @@ slang_shutdown ()
      */
     op_cap = SLtt_tgetstr ("op");
     if (op_cap){
-	fprintf (stderr, "%s", op_cap);
+	fprintf (stderr, SD(s_0), op_cap);
 	fflush (stderr);
     }
 }
@@ -245,11 +250,11 @@ char *color_terminals [] = {
 
 int has_colors ()
 {
-    char *terminal = getenv ("TERM");
+    char *terminal = getenv (SD(s_1));
     int  i;
 
     SLtt_Use_Ansi_Colors = force_colors;
-    if (NULL != getenv ("COLORTERM"))
+    if (NULL != getenv (SD(s_2)))
 	SLtt_Use_Ansi_Colors = 1;
 
     /* We want to allow overwriding */
