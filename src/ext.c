@@ -107,7 +107,7 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
     int def_nroff_flag = default_nroff_flag, changed_nroff_flag = 0;
     int written_nonspace = 0;
     int is_cd = 0;
-    static char buffer [1024];
+    char *buffer = NULL;
     char *p = 0;
     char *localcopy = NULL;
     time_t localmtime = 0;
@@ -172,7 +172,7 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
 	    	} else if ((i = check_format_cd (data)) > 0) {
 	    	    is_cd = 1;
 		    do_local_copy = 0;
-	    	    p = buffer;
+	    	    p = buffer = xmalloc (1024, "cd buffer");
 	    	    data += i - 1;
 		} else if ((i = check_format_var (data, &v)) > 0 && v){
 		    fputs (v, cmd_file);
@@ -253,6 +253,7 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
     	    q++;
     	*q = 0;
     	do_cd (p, cd_parse_command);
+    	free (buffer);
     } else {
 	shell_execute (file_name, 1);
 

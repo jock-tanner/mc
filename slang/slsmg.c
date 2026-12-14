@@ -73,7 +73,11 @@ UniConv_Table [] = {
 #define MAX_SCREEN_SIZE 75
 #endif
 
+#ifdef STKSTR
+__stack Screen_Type SL_Screen[MAX_SCREEN_SIZE];
+#else
 Screen_Type SL_Screen[MAX_SCREEN_SIZE];
+#endif
 static int Start_Col, Start_Row;
 static int Screen_Cols, Screen_Rows;
 static int This_Row, This_Col;
@@ -201,9 +205,11 @@ static int point_visible (int col_too)
 #define SMG_PBUF 1000
 #endif
 
+/* one buffer for both, the functions are not nested */
+static char p[SMG_PBUF];
+
 void SLsmg_printf (char *fmt, ...)
 {
-   static char p[SMG_PBUF];
    va_list ap;
 
    va_start(ap, fmt);
@@ -932,8 +938,6 @@ SLang_Char_Type SLsmg_char_at (void)
 
 void SLsmg_vprintf (char *fmt, va_list ap)
 {
-   static char p[SMG_PBUF];
-   
    (void) vsprintf(p, fmt, ap);
    
    SLsmg_write_string (p);

@@ -220,7 +220,13 @@ view_destroy (WView *view)
 #ifdef MC_STACKETTE
 /* Data space is scarce: read regular files through a small window */
 #define PG_SIZE 512
+#ifdef STKSTR
+static __stack unsigned char pgbuf [PG_SIZE];
+#define PG_CHAR __stack char
+#else
 static unsigned char pgbuf [PG_SIZE];
+#define PG_CHAR char
+#endif
 static long pgstart = -1;
 static int pgcount;
 static int pgfile = -1;
@@ -242,7 +248,7 @@ get_byte (WView *view, long byte_index)
 	start = byte_index - byte_index % PG_SIZE;
 	if (start != pgstart || pgfile != view->file) {
 	    mc_lseek (view->file, start, SEEK_SET);
-	    pgcount = mc_read (view->file, pgbuf, PG_SIZE);
+	    pgcount = mc_read (view->file, (PG_CHAR *) pgbuf, PG_SIZE);
 	    if (pgcount < 0)
 		pgcount = 0;
 	    pgstart = start;

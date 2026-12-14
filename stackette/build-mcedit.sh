@@ -22,7 +22,7 @@ for f in doprnt doscan; do
 	$ACK -mstackette -O $SPC -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
 done
 PROG=${PROG:-mcedit}
-if [ -n "$STKSPACE" ]; then if [ $PROG = mc ]; then HEAP=${HEAP:-0x3300}; else HEAP=${HEAP:-0x4a00}; fi; else HEAP=${HEAP:-0x5a00}; fi
+if [ -n "$STKSPACE" ]; then if [ $PROG = mc ]; then HEAP=${HEAP:-0x4300}; else HEAP=${HEAP:-0x4a00}; fi; else HEAP=${HEAP:-0x5a00}; fi
 HD=; [ -n "$HEAPDBG" ] && HD=stackette/heapdbg
 COMMON="src/widget src/dlg src/dialog src/wtools
 src/menu src/key src/color src/util src/utilunix src/profile src/win src/complete src/background src/fsusage

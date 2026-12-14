@@ -188,10 +188,23 @@ static int Cursor_Set;		       /* 1 if cursor position known, 0
 #define MAX_OUTPUT_BUFFER_SIZE 4096
 #endif
 
+#ifdef STKSTR
+static __stack unsigned char Output_Buffer[MAX_OUTPUT_BUFFER_SIZE];
+static __stack unsigned char *Output_Bufferp = Output_Buffer;
+#else
 static unsigned char Output_Buffer[MAX_OUTPUT_BUFFER_SIZE];
 static unsigned char *Output_Bufferp = Output_Buffer;
+#endif
 
 unsigned long SLtt_Num_Chars_Output;
+
+#ifdef STKSTR
+#define OB_CHAR __stack char
+#define OB_COPY memcpy
+#else
+#define OB_CHAR char
+#define OB_COPY MEMCPY
+#endif
 
 int SLtt_flush_output (void)
 {
@@ -202,7 +215,7 @@ int SLtt_flush_output (void)
    
    while (n > 0)
      {
-	nwrite = write (fileno(stdout), (char *) Output_Buffer + nwrite, n);
+	nwrite = write (fileno(stdout), (OB_CHAR *) Output_Buffer + nwrite, n);
 	if (nwrite == -1)
 	  {
 	     nwrite = 0;
@@ -237,7 +250,7 @@ static void tt_write(char *str, int n)
 	ndiff = MAX_OUTPUT_BUFFER_SIZE - (int) (Output_Bufferp - Output_Buffer);
 	if (ndiff < n)
 	  {
-	     MEMCPY ((char *) Output_Bufferp, (char *) str, ndiff);
+	     OB_COPY ((OB_CHAR *) Output_Bufferp, (char *) str, ndiff);
 	     Output_Bufferp += ndiff;
 	     SLtt_flush_output ();
 	     n -= ndiff;
@@ -245,7 +258,7 @@ static void tt_write(char *str, int n)
 	  }
 	else 
 	  {
-	     MEMCPY ((char *) Output_Bufferp, str, n);
+	     OB_COPY ((OB_CHAR *) Output_Bufferp, str, n);
 	     Output_Bufferp += n;
 	     break;
 	  }
