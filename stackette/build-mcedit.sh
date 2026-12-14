@@ -57,11 +57,15 @@ ovlopt=
 rom0=0
 if [ -n "$DPG" ]; then
 	nd=$(echo "$DPG" | tr -cd + | wc -c); nd=$((nd + 1)); k=0
-	while [ $k -lt $nd ]; do ovlopt="$ovlopt -a$((5 + n + k)):2 -b$((5 + n + k)):2"; k=$((k + 1)); done
+	while [ $k -lt $nd ]; do ovlopt="$ovlopt -a$((7 + n + k)):2 -b$((7 + n + k)):2"; k=$((k + 1)); done
 	rom0=0x1000
 fi
+if [ -n "$STKSPACE" ]; then	# the static objects of the stack space: the bottom of it
+	stksp=$(( (STKSPACE + 4095) / 4096 * 4096 ))
+	ovlopt="$ovlopt -a5:2 -a6:2 -b5:$((65536 - stksp))"
+fi
 i=0
-while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((5 + i)):2 -b$((5 + i)):0xc000"; i=$((i + 1)); done
+while [ $i -lt $n ]; do ovlopt="$ovlopt -a$((7 + i)):2 -b$((7 + i)):0xc000"; i=$((i + 1)); done
 $ACKDIR/lib/ack/em_led -a0:2 -a1:2 -a2:2 -a3:2 $ovlopt -b1:$rom0 -o $PROG.out $OUT/crtso.o o/*.o \
 	nf/doprnt.o nf/doscan.o $OUT/libsys.a $OUT/libc.a $OUT/libm.a $PLAT/libfp.a $PLAT/libem.a $PLAT/libend.a
 python3 $T/ack2minix.py $PROG.out -o $PROG ${STKSPACE:+--stkspace $STKSPACE} --stack ${STACK:-0x1000} --heap $HEAP

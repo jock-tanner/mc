@@ -68,7 +68,7 @@ void dpg_init (char *argv0)
     fd = open_self (argv0);
     if (fd < 0 || read (fd, h, 32) != 32)
 	return;
-    off = h[4] + le (h + 8) + le (h + 12);
+    off = h[4] + le (h + 8) + le (h + 12) + (long) ((unsigned) h[6] | ((unsigned) h[7] << 8));	/* the .stk image (a_stkinit) is in between */
     end = lseek (fd, 0L, SEEK_END);
     n = (int) ((end - off) / PAGE);
     t = malloc (PAGE);
