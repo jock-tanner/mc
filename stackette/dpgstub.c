@@ -8,3 +8,7 @@ void dpg_enter (int page)
 void dpg_leave (void)
 {
 }
+
+void dpg_init (char *argv0)
+{
+}

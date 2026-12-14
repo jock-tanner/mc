@@ -127,9 +127,10 @@ WPanel *get_a_panel (WPanel *panel)
 int view_file_at_line (char *filename, int plain_view, int internal, int start_line)
 {
     static char *viewer = 0;
-    int move_dir = 0;
+    static int move_dir;
 
 
+    move_dir = 0;
     if (plain_view) {
         int changed_hex_mode = 0;
         int changed_nroff_flag = 0;
@@ -151,7 +152,7 @@ int view_file_at_line (char *filename, int plain_view, int internal, int start_l
         return move_dir;
     }
     if (internal){
-	char view_entry [32];
+	static char view_entry [32];
 
 	if (start_line != 0)
 	    sprintf (view_entry, "View:%d", start_line);
@@ -933,7 +934,7 @@ void view_other_cmd (void)
 static void do_link (int symbolic_link)
 {
     struct stat s;
-    char *dest, *src;
+    static char *dest, *src;
     int  stat_r;
 
     if (!symbolic_link){
@@ -966,8 +967,8 @@ static void do_link (int symbolic_link)
         symlink_dialog (selection (cpanel)->fname, "", &dest, &src);
 #else
 	/* suggest the full path for symlink */
-        char s[MC_MAXPATHLEN];
-        char d[MC_MAXPATHLEN];
+        static char s[MC_MAXPATHLEN];
+        static char d[MC_MAXPATHLEN];
 	
         strcpy(s, cpanel->cwd);
         if ( ! ((s[0] == '/') && (s[1] == 0)))
@@ -1017,7 +1018,8 @@ void symlink_cmd (void)
 void edit_symlink_cmd (void)
 {
     if (S_ISLNK (selection (cpanel)->buf.st_mode)) {
-	char buffer [MC_MAXPATHLEN], *p = selection (cpanel)->fname;
+	static char buffer [MC_MAXPATHLEN];
+	char *p = selection (cpanel)->fname;
 	int i;
 	char *dest, *q = copy_strings (" Symlink ", name_trunc (p, 32), " points to:", NULL);
 	

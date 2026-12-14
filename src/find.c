@@ -326,7 +326,7 @@ find_add_match (Dlg_head *h, char *dir, char *file)
 char *
 locate_egrep (void)
 {
-    char *paths [] = {
+    static char *paths [] = {
 	"/bin/egrep",
 	"/usr/bin/egrep",
 	"/sbin/egrep",
@@ -353,11 +353,11 @@ void
 search_content (Dlg_head *h, char *directory, char *filename)
 {
     struct stat s;
-    char buffer [128];
+    static char buffer [128];
     char *fname, *p;
     int file_fd, pipe, ignoring;
     char c, i;
-    pid_t pid;
+    static pid_t pid;
     static char *egrep_path;
 
     fname = get_full_name (directory, filename);
@@ -487,7 +487,7 @@ do_search (struct Dlg_head *h)
 	    free (tmp);
 
 	    if (verbose){
-		    char buffer [50];
+		    static char buffer [50];
 
 		    sprintf (buffer, "Searching %s", name_trunc (directory, FIND2_X_USE));
 		    label_set_text (status_label, buffer);
@@ -666,7 +666,7 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
 {
     int return_value = 0;
     char *dir;
-    char *dir_tmp, *file_tmp;
+    static char *dir_tmp, *file_tmp;
     
     find_dlg = create_dlg (0, 0, FIND2_Y, FIND2_X, dialog_colors,
 			   find_callback, "[Find File]", "mfind", DLG_CENTER | DLG_GRID);
@@ -728,10 +728,12 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
     if (file_tmp)
 	*filename = strdup (file_tmp);
     if (return_value == B_PANELIZE && *filename){
-	int status, link_to_dir, stalled_link;
+	int status;
+	static int link_to_dir;
+	static int stalled_link;
 	int next_free = 0;
 	int i;
-	struct stat buf;
+	static struct stat buf;
 	WLEntry *entry = find_list->list;
 	dir_list *list = &cpanel->dir;
 	char *dir, *name;
@@ -827,8 +829,8 @@ do_find (void)
 #endif
 
 {
-    char *start_dir, *pattern, *content;
-    char *filename, *dirname;
+    static char *start_dir, *pattern, *content;
+    static char *filename, *dirname;
     int  v, dir_and_file_set;
     int done = 0;
     

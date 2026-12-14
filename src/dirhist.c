@@ -51,7 +51,7 @@ static char *dirhist_name = "Directory history";
 void
 directory_history_load (void)
 {
-    char entry_name [20];
+    static char entry_name [20];
     char *value;
     int  i;
     
@@ -67,7 +67,7 @@ directory_history_load (void)
 void
 directory_history_save (void)
 {
-    char entry_name [20];
+    static char entry_name [20];
     char *dir;
     int  i;
     

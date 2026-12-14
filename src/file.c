@@ -155,7 +155,7 @@ int do_append = 0;
 int recursive_result;
 
 /* The estimated time of arrival in seconds */
-double eta_secs;
+long eta_secs;
 
 /* Used to save the hint line */
 static int last_hint_line;
@@ -498,7 +498,7 @@ static void
 file_eta_show ()
 {
     int eta_hours, eta_mins, eta_s;
-    char eta_buffer [30];
+    static char eta_buffer [30];
 
     if (!showing_eta)
 	return;
@@ -578,11 +578,14 @@ do_transform_source (char *source)
     int j, k, l, len;
     char *fnsource = x_basename (source);
     int next_reg;
-    enum CaseConvs case_conv = NO_CONV;
-    static char fntarget [MC_MAXPATHLEN];
+    static enum CaseConvs case_conv;
+    static char *fntarget;
     
+    if (!fntarget)
+	fntarget = (char *) xmalloc (MC_MAXPATHLEN, "do_transform_source");
     len = strlen (fnsource);
     j = re_match (&rx, fnsource, len, 0, &regs);
+    case_conv = NO_CONV;
     if (j != len) {
         transform_error = FILE_SKIP;
     	return NULL;
@@ -735,7 +738,8 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
     int  n_read;
     int  n_written;
     int  src_mode;		/* The mode of the source file */
-    struct stat sb, sb2;
+    static struct stat sb;
+    static struct stat sb2;
     struct utimbuf utb;
     int  dst_exists = 0;
     long n_read_total = 0;
@@ -809,8 +813,11 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
     	    return return_status;
         }
         if (S_ISLNK (sb.st_mode) && (!toplevel || !op_follow_symlinks)){
-	    char link_target [MC_MAXPATHLEN];
+	    static char *link_target;
 	    int len;
+
+	    if (!link_target)
+		link_target = (char *) xmalloc (MC_MAXPATHLEN, "link_target");
 
         retry_src_readlink:
 	    len = mc_readlink (src_path, link_target, MC_MAXPATHLEN);
@@ -1034,17 +1041,17 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
 	        goto ret3;
         }
     } else {
-	struct timeval tv_current;
-	struct timeval tv_transfer_start;
+	static struct timeval tv_current;
+	static struct timeval tv_transfer_start;
 	struct timeval tv_last_update;
-	struct timeval tv_last_input;
+	static struct timeval tv_last_input;
         int    i, size, secs, update_secs;
 	long   dt;
 	char   *stalled_msg;
 	
 	gettimeofday (&tv_transfer_start, NULL);
 	tv_last_update = tv_transfer_start;
-	eta_secs = 0.0;
+	eta_secs = 0;
 	
         for (i = 1; i;) {
             switch (size = mc_ctl (source_desc, MCCTL_REMOTECOPYCHUNK, 8192)) {
@@ -1100,14 +1107,21 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
 	    }
 
 	    /* 3. Compute ETA */
-	    if (secs > 2 || eta_secs == 0.0){
+	    if (secs > 2 || eta_secs == 0){
 		dt = (tv_current.tv_sec - tv_transfer_start.tv_sec);
 		
 		if (n_read_total){
-		    eta_secs = ((dt / (double) n_read_total) * file_size) - dt;
+		    {
+		    long rest = (long) file_size - (long) n_read_total;
+
+		    if (rest < 0)
+			rest = 0;
+		    eta_secs = (rest / (long) n_read_total) * dt
+			+ ((rest % (long) n_read_total) * dt) / (long) n_read_total;
+		}
 /*		    eta_secs = ((dt * file_size) / n_read_total) - dt; */
 		} else
-		    eta_secs = 0.0;
+		    eta_secs = 0;
 	    }
 	    label_set_text (stalled_label, stalled_msg);
 
@@ -1206,7 +1220,8 @@ copy_dir_dir (char *s, char *d, int toplevel, int move_over)
 #else
     struct dirent *next;
 #endif
-    struct stat   buf, cbuf;
+    struct stat   buf;
+    static struct stat   cbuf;
     DIR    *reading;
     char   *path, *mdpath, *dest_file, *dest_dir;
     int    return_status = FILE_CONT;
@@ -1356,7 +1371,8 @@ copy_dir_dir (char *s, char *d, int toplevel, int move_over)
 static int
 move_file_file (char *s, char *d)
 {
-    struct stat src_stats, dst_stats;
+    static struct stat src_stats;
+    static struct stat dst_stats;
     int return_status = FILE_CONT;
 
     if (show_source (s) == FILE_ABORT
@@ -1381,13 +1397,16 @@ move_file_file (char *s, char *d)
 	if (src_stats.st_dev == dst_stats.st_dev
 	    && src_stats.st_ino == dst_stats.st_ino){
 	    int msize = COLS - 36;
-            char st[MC_MAXPATHLEN];
-            char dt[MC_MAXPATHLEN];
+            static char *st, *dt;
 
 	    if (msize < 0)
 		msize = 40;
 	    msize /= 2;
 
+	    if (!st) {
+		st = (char *) xmalloc (MC_MAXPATHLEN, "st");
+		dt = (char *) xmalloc (MC_MAXPATHLEN, "dt");
+	    }
 	    strcpy (st, name_trunc (s, msize));
 	    strcpy (dt, name_trunc (d, msize));
 	    message_3s (1, " Error ", " `%s' and `%s' are the same file ",
@@ -1696,14 +1715,14 @@ char *
 file_mask_dialog (char *header, char *text, char *def_text, int only_one, int *do_background)
 {
 #define FMDY 13
-    int source_easy_patterns = easy_patterns;
-    char *source_mask, *orig_mask, *dest_dir;
+    static int source_easy_patterns;
+    static char *source_mask, *orig_mask, *dest_dir;
     const char *error;
-    struct stat buf;
+    static struct stat buf;
     int notroot, val;
     
-    QuickDialog Quick_input;
-    QuickWidget quick_widgets [] = {
+    static QuickDialog Quick_input;
+    static QuickWidget quick_widgets [] = {
 /* preserve UID/GID must be the first one */    
     { quick_checkbox, 3, 64, 8, FMDY, "preserve UIDs/GIDs", 'U', 9, 0,
       &preserve_uidgid, 0, XV_WLAY_BELOWCLOSE, "preserve" },
@@ -1744,7 +1763,7 @@ file_mask_dialog (char *header, char *text, char *def_text, int only_one, int *d
 #endif
     { quick_button, 15, 64, 9, FMDY, "[ Ok ]", 'O', 2, B_ENTER, 0, 0, 0, "ok" },
     { 0 } };
-
+    source_easy_patterns = easy_patterns;
     stable_symlinks = 0;
     quick_widgets [FMDC].result = &source_easy_patterns;
     quick_widgets [FMDI1].text = easy_patterns ? "*" : "^\\(.*\\)$";
@@ -1834,12 +1853,13 @@ panel_operate (int operation, char *thedefault)
     char *dest = NULL;
     char *temp = NULL;
     int only_one = (get_current_type () == view_tree) || (cpanel->marked <= 1);
-    struct stat src_stat, dst_stat;
+    static struct stat src_stat;
+    struct stat dst_stat;
     int i, value;
     long marked, total;
     long count = 0, bytes = 0;
     int  dst_result;
-    int  do_bg;			/* do background operation? */
+    static int  do_bg;
     
     do_bg = 0;
     rx.buffer = NULL;
@@ -2161,7 +2181,7 @@ replace_callback (struct Dlg_head *h, int Id, int Msg)
 static void
 init_replace (enum OperationMode mode)
 {
-    char buffer [128];
+    static char buffer [128];
     
     replace_colors [0] = ERROR_COLOR;
     replace_colors [1] = REVERSE_COLOR;

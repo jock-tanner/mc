@@ -397,7 +397,7 @@ repaint_file (WPanel *panel, int file_index, int mv)
 {
     int    second_column = 0;
     int	   width, offset;
-    char   buffer [255];
+    static char   buffer [255];
 
     offset = 0;
     if (panel->split){
@@ -480,7 +480,7 @@ display_mini_info (WPanel *panel)
     }
 
     if (panel->marked){
-	char buffer [100];
+	static char buffer [100];
 	char *p;
 	
 	attrset (MARKED_COLOR);
@@ -501,7 +501,8 @@ display_mini_info (WPanel *panel)
     set_colors (panel);
 #ifndef OS2_NT    
     if (S_ISLNK (panel->dir.list [panel->selected].buf.st_mode)){
-	char *link, link_target [MC_MAXPATHLEN];
+	char *link;
+	static char link_target [MC_MAXPATHLEN];
 	int  len;
 
 	link = concat_dir_and_file (panel->cwd, panel->dir.list [panel->selected].fname);
@@ -517,7 +518,7 @@ display_mini_info (WPanel *panel)
     }
 #endif
     if (panel->user_mini_status){
-	char *err;
+	static char *err;
 
 	if (panel->format)
 	    free (panel->format);
@@ -611,7 +612,7 @@ mini_info_separator (WPanel *panel)
 void
 show_dir (WPanel *panel)
 {
-    char tmp [200];
+    static char tmp [200];
 
     set_colors (panel);
     draw_double_box (panel->widget.parent,
@@ -823,7 +824,7 @@ panel_format_modified (WPanel *panel)
 void
 panel_update_format (WPanel *panel)
 {
-    char *err;
+    static char *err;
     
     panel->format = parse_display_format (panel, panel_format (panel),
 					  &err, 0);
@@ -983,7 +984,8 @@ paint_frame (WPanel *panel)
     int  header_len;
     int  spaces, extra;
     int  i, side, width;
-    char *txt, buffer[30]; /*Hope that this is enough ;-) */
+    char *txt;
+    static char buffer[30];
 	
     if (!panel->split)
 	adjust_top_file (panel);
@@ -1238,7 +1240,7 @@ parse_display_format (WPanel *panel, char *format, char **error, int isstatus)
 char *
 set_panel_format (WPanel *p, char *format)
 {
-    char *err;
+    static char *err;
 
     if (p->format)
 	free (p->format);
@@ -1835,7 +1837,8 @@ chdir_to_readlink (WPanel *panel)
 	return;
 
     if (S_ISLNK (cpanel->dir.list [cpanel->selected].buf.st_mode)) {
-	char buffer [MC_MAXPATHLEN], *p;
+	static char buffer [MC_MAXPATHLEN];
+	char *p;
 	int i;
 	struct stat mybuf;
 	

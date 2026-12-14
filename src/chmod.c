@@ -228,7 +228,7 @@ static void chmod_refresh (void)
 
 static int chmod_callback (Dlg_head *h, int Par, int Msg)
 {
-    char buffer [10];
+    static char buffer [10];
     
     switch (Msg) {
     case DLG_ACTION:
@@ -371,10 +371,10 @@ void chmod_cmd (void)
 #endif
 
 {
-    char buffer [10];
+    static char buffer [10];
     char *fname;
     int i;
-    struct stat sf_stat;
+    static struct stat sf_stat;
 
     if (!vfs_current_is_local ()) {
 	if (vfs_current_is_extfs ()) {

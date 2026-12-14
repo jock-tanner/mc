@@ -1057,7 +1057,7 @@ display (WView *view)
 
     /* Optionally, display a ruler */
     if ((!view->hex_mode) && (ruler)){
-	char r_buff[4];
+	static char r_buff[4];
 	int cl;
 	
 	set_color (BOLD_COLOR);
@@ -1100,7 +1100,7 @@ display (WView *view)
     }
 #endif
     if (view->hex_mode){
-        char hex_buff[10];   /* A temporary buffer for sprintf and mvwaddstr */
+        static char hex_buff[10];
         int bytes;	     /* Number of bytes already printed on the line */
 	
 	/* Start of text column */
@@ -1696,7 +1696,8 @@ static char *
 get_line_at (WView *view, long *p)
 {
     char *buffer = 0;
-    int  buffer_size, usable_size;
+    static int  buffer_size;
+    int  usable_size;
     int  ch;
     int  direction;
     long pos = *p;
@@ -1766,7 +1767,8 @@ search (WView *view, char *text, int (*search)(WView *, char *, char *, int))
 {
     int w = view->widget.cols - (view->have_frame * 2);
     char *s = NULL;		/*  The line we read from the view buffer */
-    long p, beginning;
+    static long p;
+    long beginning;
     int  ch;
     int isatbeg; /* Nonzero means we start search at beginning of some line */
     int found_len, search_start;
@@ -1936,7 +1938,7 @@ enum {
 static void
 hex_search (WView *view, char *text)
 {
-    char buffer [120];		/* Where we hold the information */
+    static char buffer [120];
     int  i, block_len;
     int  v = 0;
     long pos;			/* Where did we found the string */
@@ -2158,7 +2160,8 @@ toggle_hexedit_mode(WView *view)
 void
 goto_line (WView *view)
 {
-    char *line, prompt [100];
+    char *line;
+    static char prompt [100];
     int i, oldline = 1;
 
     for (i = view->first; i < view->start_display; i++)
@@ -2606,7 +2609,7 @@ view_event (WView *view, Gpm_Event *event, int *result)
 int
 real_view_event (Gpm_Event *event, void *x)
 {
-    int result;
+    static int result;
     
     if (view_event ((WView *) x, event, &result))
     	view_update ((WView *) x);
@@ -2656,7 +2659,7 @@ view_adjust_size (Dlg_head *h)
     WButtonBar *bar;
 
     /* Look up the viewer and the buttonbar, we assume only two widgets here */
-    view = (WView *) find_widget_type (h, view_callback);
+    view = (WView *) find_widget_type (h, (callback_fn) view_callback);
     bar  = (WButtonBar *) view->widget.parent->current->next->widget;
     widget_set_size (&view->widget, 0, 0, LINES-1, COLS);
     widget_set_size (&bar->widget, LINES-1, 0, 1, COLS);
@@ -2666,7 +2669,7 @@ view_adjust_size (Dlg_head *h)
 int
 view (char *_command, char *_file, int *move_dir_p, int start_line)
 {
-    int midnight_colors [4];
+    static int midnight_colors [4];
     int error;
     WView *wview;
     WButtonBar *bar;

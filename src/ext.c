@@ -78,13 +78,13 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
     FILE *cmd_file;
     int  expand_prefix_found = 0;
     int parameter_found = 0;
-    char prompt [80];
+    static char prompt [80];
     int run_view = 0;
     int def_hex_mode = default_hex_mode, changed_hex_mode = 0;
     int def_nroff_flag = default_nroff_flag, changed_nroff_flag = 0;
     int written_nonspace = 0;
     int is_cd = 0;
-    char buffer [1024];
+    static char buffer [1024];
     char *p = 0;
     char *localcopy = NULL;
     time_t localmtime = 0;
@@ -141,7 +141,7 @@ exec_extension (char *filename, char *data, char *drops, int *move_dir, int star
 		parameter_found = 1;
 	    else {
 	    	int i = check_format_view (data);
-		char *v;
+		static char *v;
 		
 	    	if (i){
 	    	    data += i - 1;
@@ -299,7 +299,7 @@ char *regex_command (char *filename, char *action, char *drops, int *move_dir)
     char *buffer;
     int  file_len = strlen (filename);
     int found = 0;
-    char content_string [CONTENT_SIZE];
+    static char content_string [CONTENT_SIZE];
     int content_shift = 0;
     char *to_return = NULL;
     int old_patterns;
@@ -458,7 +458,7 @@ file as an example of how to write it.\n\
 			message (1, " Win32 ", " Unimplemented file prediction ");
 #else
 	    	        int pipehandle, remotehandle;
-	    	        pid_t p;
+	    	        static pid_t p;
 		    
 	    	        remotehandle = mc_open (filename, O_RDONLY);
 		        if (remotehandle != -1) {

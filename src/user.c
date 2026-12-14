@@ -320,7 +320,7 @@ static int test_type (WPanel *panel, char *arg)
 static char *test_condition (char *p, int *condition)
 {
     WPanel *panel;
-    char arg [256];
+    static char arg [256];
 
     /* Handle one condition */
     for (;*p != '\n' && *p != '&' && *p != '|'; p++){
@@ -417,8 +417,8 @@ void debug_out (char *start, char *end, int cond)
    the point just before the end of line. */
 static char *test_line (char *p, int *result)
 {
-    int condition;
-    char operator;
+    static int condition;
+    static char operator;
     char *debug_start, *debug_end;
 
     /* Init debugger */
@@ -481,7 +481,7 @@ void execute_menu_command (char *s)
     FILE *cmd_file;
     int  expand_prefix_found = 0;
     int parameter_found = 0;
-    char prompt [80] = "";
+    static char prompt [80] = "";
     int  col;
     char *file_name = tmpnam (0);
 
@@ -558,10 +558,13 @@ void execute_menu_command (char *s)
 void user_menu_cmd (void)
 {
     char *menu, *p;
-    int  col, i, accept_entry = 1;
+    int  col;
+    static int  i;
+    static int  accept_entry;
     int  selected, old_patterns;
     Listbox *listbox;
     
+    accept_entry = 1;
     if (!vfs_current_is_local ()){
 	message (1, " Oops... ",
 	    " I can't run programs while logged on a non local directory ");

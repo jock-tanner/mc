@@ -510,7 +510,8 @@ void load_tree (WTree *tree)
 {
     char *filename;
     FILE *file;
-    char name [MC_MAXPATHLEN], oldname[MC_MAXPATHLEN];
+    static char name [MC_MAXPATHLEN];
+    static char oldname[MC_MAXPATHLEN];
     char *different;
     int len, common;
 
@@ -790,10 +791,13 @@ static void check_focus (WTree *tree)
 	tree->topdiff = tlines (tree) - 3 - 1;
 }
 
-void tree_move_backward (WTree *tree, int i)
+void tree_move_backward (WTree *tree, int i0)
 {
+    static int i;
     tree_entry *current;
     int j = 0;
+
+    i = i0;
     
     if (tree_navigation_flag){
 	current = tree->selected_ptr;
@@ -812,10 +816,13 @@ void tree_move_backward (WTree *tree, int i)
     check_focus (tree);
 }
 
-void tree_move_forward (WTree *tree, int i)
+void tree_move_forward (WTree *tree, int i0)
 {
+    static int i;
     tree_entry *current;
     int j = 0;
+
+    i = i0;
 
     if (tree_navigation_flag){
 	current = tree->selected_ptr;
@@ -1009,7 +1016,7 @@ int tree_rescan_cmd (WTree *tree)
     DIR *dirp;
     struct dirent *dp;
     struct stat buf;
-    char old_dir [MC_MAXPATHLEN];
+    static char old_dir [MC_MAXPATHLEN];
 
     if (!tree->selected_ptr)
 	return 0;
@@ -1116,7 +1123,7 @@ static int tree_move_cmd (WTree *tree)
 
 static int tree_mkdir_cmd (WTree *tree)
 {
-    char old_dir [MC_MAXPATHLEN];
+    static char old_dir [MC_MAXPATHLEN];
 
     if (!tree->selected_ptr)
 	return 0;
@@ -1134,7 +1141,7 @@ static int tree_mkdir_cmd (WTree *tree)
 
 static int tree_rmdir_cmd (WTree *tree)
 {
-    char old_dir [MC_MAXPATHLEN];
+    static char old_dir [MC_MAXPATHLEN];
 
     if (tree->selected_ptr){
 	if (!mc_get_current_wd (old_dir, MC_MAXPATHLEN))
@@ -1444,7 +1451,7 @@ WTree *tree_new (int is_panel, int y, int x, int lines, int cols)
 
 static char *get_absolute_name (char *file)
 {
-    char dir [MC_MAXPATHLEN];
+    static char dir [MC_MAXPATHLEN];
 
     if (file [0] == PATH_SEP)
 	return strdup (file);

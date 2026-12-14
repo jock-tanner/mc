@@ -133,6 +133,9 @@
 
 #include "../vfs/vfs.h"
 #include "../vfs/extfs.h"
+#ifdef MC_STACKETTE
+#include <minix/sepmain.h>
+#endif
 
 #ifdef HAVE_XVIEW
 #   include "../xv/xvmain.h"
@@ -971,7 +974,7 @@ void subshell_chdir (char *directory)
 int do_panel_cd (WPanel *panel, char *new_dir, enum cd_enum cd_type)
 {
     char *directory, *olddir;
-    char temp [MC_MAXPATHLEN];
+    static char temp [MC_MAXPATHLEN];
 
     olddir = strdup (panel->cwd);
 
@@ -1123,8 +1126,9 @@ static void switch_to_listing (int panel_index)
 
 static void listing_cmd (void)
 {
-    int   view_type, use_msformat;
-    char  *user, *status;
+    int   view_type;
+    static int   use_msformat;
+    static char  *user, *status;
     WPanel *p;
     int   display_type;
 
@@ -1563,7 +1567,7 @@ static void create_panels (void)
     int other_index;
     int current_mode;
     int other_mode;
-    char original_dir [MC_MAXPATHLEN];
+    static char original_dir [MC_MAXPATHLEN];
 
     original_dir [0] = 0;
     
@@ -1654,7 +1658,7 @@ static void copy_readlink (WPanel *panel)
     if (!command_prompt)
 	return;
     if (S_ISLNK (selection (panel)->buf.st_mode)) {
-	char buffer [MC_MAXPATHLEN];
+	static char buffer [MC_MAXPATHLEN];
 	char *p = concat_dir_and_file (panel->cwd, selection (panel)->fname);
 	int i;
 	
@@ -2685,7 +2689,7 @@ static void handle_args (int argc, char *argv [])
 	    if (this_dir) {
 		other_dir = strdup (argv[optind]);
 	    } else {
-		char buffer[MC_MAXPATHLEN + 2];
+		static char buffer[MC_MAXPATHLEN + 2];
 		this_dir = argv[optind];
 		mc_get_current_wd (buffer, sizeof (buffer) - 2);
 	    }
@@ -2916,3 +2920,11 @@ int main (int argc, char *argv [])
 #endif
     return 0;
 }
+
+#ifdef MC_STACKETTE
+#undef main
+int main (int argc, __stack char *__stack *argv0)
+{
+    return (_umain (argc, _copyargv (argc, argv0)));
+}
+#endif

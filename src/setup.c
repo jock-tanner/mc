@@ -213,7 +213,7 @@ static struct {
 
 void panel_save_setup (WPanel *panel, char *section)
 {
-    char buffer [32];
+    static char buffer [32];
     int  i;
     
     sprintf (buffer, "%d", panel->reverse);
@@ -247,7 +247,7 @@ void save_layout (void)
 {
     char *profile;
     int  i;
-    char buffer [6];
+    static char buffer [6];
 
     profile = concat_dir_and_file (home_dir, PROFILE_NAME);
 
@@ -340,7 +340,7 @@ void save_setup (void)
 void panel_load_setup (WPanel *panel, char *section)
 {
     int i;
-    char buffer [40];
+    static char buffer [40];
     
     panel->reverse = load_int (section, "reverse", 0);
     panel->case_sensitive = load_int (section, "case_sensitive", OS_SORT_CASE_SENSITIVE_DEFAULT);
@@ -393,7 +393,7 @@ static void load_layout (char *profile_name)
 
 static int load_mode (char *section)
 {
-    char buffer [20];
+    static char buffer [20];
     int  i;
     
     int mode = view_listing;
@@ -524,7 +524,7 @@ void load_keys_from_section (char *terminal, char *profile_name)
 {
     char *section_name;
     void *profile_keys;
-    char *key, *value, *valcopy;
+    static char *key, *value, *valcopy;
     int  key_code;
 
     if (!terminal)

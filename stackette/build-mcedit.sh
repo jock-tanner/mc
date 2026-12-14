@@ -34,7 +34,7 @@ mc) SRC="src/main src/cmd src/find src/chmod src/chown src/achown src/command sr
 esac
 ROOT="slang/slmemcpy slang/slmemset"
 DPG=
-if [ $PROG = mc ]; then ROOT="$ROOT stackette/dpg"; DPG=chmod,chown,achown,find+file; else ROOT="$ROOT stackette/dpgstub"; fi
+if [ $PROG = mc ] && [ -z "$NODPG" ]; then ROOT="$ROOT stackette/dpg"; DPG=${DPGS:-chmod,chown,achown+find+file}; else ROOT="$ROOT stackette/dpgstub"; fi
 for f in $SRC $ROOT; do
 	b=$(basename $f)
 	d=

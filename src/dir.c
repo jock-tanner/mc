@@ -327,7 +327,7 @@ static int grow_dir_list (dir_list *list, int reserve)
 static int 
 add_dotdot_to_list (dir_list *list, int index)
 {
-    char buffer [MC_MAXPATHLEN + MC_MAXPATHLEN];
+    static char buffer [MC_MAXPATHLEN + MC_MAXPATHLEN];
     struct stat dotdot_stat;
     char *p, *s;
     int i = 0;
@@ -467,9 +467,11 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
 {
     DIR           *dirp;
     struct dirent *dp;
-    int           status, link_to_dir, stalled_link;
+    int           status;
+    static int           link_to_dir;
+    static int           stalled_link;
     int           next_free = 0;
-    struct stat   buf;
+    static struct stat   buf;
     int dotdot_found = 0;
 
     start_tree_check (NULL);
@@ -573,8 +575,12 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
     DIR           *dirp;
     struct dirent *dp;
     int           next_free = 0;
-    int           i, found, status, link_to_dir, stalled_link;
-    struct stat   buf;
+    int           i;
+    int           found;
+    int           status;
+    static int           link_to_dir;
+    static int           stalled_link;
+    static struct stat   buf;
     int		  tmp_len;  /* For optimisation */
     int 	  dotdot_found = 0; 
 

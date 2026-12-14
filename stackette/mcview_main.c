@@ -64,7 +64,7 @@ int main (int argc, char *argv [])
     midnight_colors [1] = REVERSE_COLOR;
     midnight_colors [2] = INPUT_COLOR;
     midnight_colors [3] = NORMAL_COLOR;
-    { int dir = 0; view (0, filebuf, &dir, 0); }
+    { static int dir; dir = 0; view (0, filebuf, &dir, 0); }
     clr_scr ();
     reset_shell_mode ();
     mc_noraw_mode ();

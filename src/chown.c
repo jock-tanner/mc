@@ -259,11 +259,11 @@ void chown_cmd (void)
 
 {
     char *fname;
-    struct stat sf_stat;
+    static struct stat sf_stat;
     WLEntry *fe;
     uid_t new_user;
     gid_t new_group;
-    char  buffer [15];
+    static char  buffer [15];
 
     if (!vfs_current_is_local ()) {
 	if (vfs_current_is_extfs ()) {

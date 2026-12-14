@@ -677,7 +677,7 @@ void set_hintbar(char *str)
 void print_vfs_message(char *msg, ...)
 {
     va_list ap;
-    char str[128];
+    static char str[128];
 
     va_start(ap, msg);
     vsprintf(str, msg, ap);

@@ -59,8 +59,8 @@ static int open_self (char *argv0)
 
 void dpg_init (char *argv0)
 {
-    message m;
-    unsigned char h[32];
+    static message m;
+    static unsigned char h[32];
     char *t, *p, *q;
     long off, end;
     int fd, n, g, i;
