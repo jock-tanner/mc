@@ -174,7 +174,11 @@ void tell_parent (int msg);
 #else
 #    define PATH_SEP '/'
 #    define PATH_SEP_STR "/"
-#    define get_default_editor() "vi"
+#    ifdef MC_STACKETTE
+#        define get_default_editor() "mcedit"
+#    else
+#        define get_default_editor() "vi"
+#    endif
 #    define OS_SORT_CASE_SENSITIVE_DEFAULT 1
 #endif
 

@@ -605,7 +605,11 @@ static int tcap_getent (char *term, Terminfo_Type *ti)
 	     ch = *t++;
 	     if ((ch == '\\') && (t < tmax))
 	       {
-		  t = (unsigned char *) SLexpand_escaped_char ((char *) t, (char *) &ch);
+		  {
+		     static char ech;
+		     t = (unsigned char *) SLexpand_escaped_char ((char *) t, &ech);
+		     ch = (unsigned char) ech;
+		  }
 	       }
 	     else if ((ch == '^') && (t < tmax))
 	       {

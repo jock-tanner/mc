@@ -1223,8 +1223,8 @@ EXTERN char *tgetstr(char *, char **);
 EXTERN int tgetent(char *, char *);
 EXTERN int tgetnum(char *);
 EXTERN int tgetflag(char *);
-static char Tstr_Buf[640];
-static char Tbuf[768];
+static char Tstr_Buf[768];
+static char Tbuf[1024];
 #define TGETNUM tgetnum
 #define TGETFLAG tgetflag
 #endif

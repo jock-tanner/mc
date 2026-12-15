@@ -1091,7 +1091,7 @@ void SLsmg_draw_double_hline (int n)
 
 void SLsmg_draw_vline (int n)
 {
-   unsigned char ch = SLSMG_VLINE_CHAR;
+   static unsigned char ch = SLSMG_VLINE_CHAR;   /* its address goes to a data space function */
    int tac = This_Alt_Char;
    int c = This_Col;   
    static int rmin;
