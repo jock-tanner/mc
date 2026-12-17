@@ -21,7 +21,7 @@ if [ -n "$SPC" ]; then if [ $PROG = mc ]; then STKSPACE=${STKSPACE-0x5000}; else
 [ -n "$STKSPACE" ] && [ "${PROG:-mcedit}" = mc ] && STKSTR=${STKSTR-1}   # literals in the stack space need STKSPACE >= 0x5000
 export ACKDIR
 rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
-CC="$ACK -mstackette -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE ${STKSTR:+-DSTKSTR} $HEAPDBG -Dinline= -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
+CC="$ACK -mstackette -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE ${STKSTR:+-DSTKSTR} $HEAPDBG -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
 # printf and scanf without floating point
 for f in doprnt doscan; do
 	$ACK -mstackette -O $SPC -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
