@@ -2359,6 +2359,7 @@ query_replace (char *destname, struct stat *_s_stat, struct stat *_d_stat)
 }
 
 #else
+int
 do_file_error (char *str)
 {
     return real_do_file_error (Foreground, str);

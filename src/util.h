@@ -12,6 +12,10 @@ extern char* strdup(const char*);
 #endif
 #endif
 
+#ifndef HAVE_STRDUP
+char *strdup (const char *s);
+#endif
+
 int is_printable (int c);
 int msglen (char *text, int *lines);
 char *trim (char *s, char *d, int len);
@@ -81,6 +85,7 @@ char *get_owner (int);
 char *file_date (time_t);
 char *file_date_pck (time_t);
 int exist_file (char *name);
+int errno_dir_not_empty (int err);
 
 /* Returns a copy of *s until a \n is found and is below top */
 char *extract_line (char *s, char *top);

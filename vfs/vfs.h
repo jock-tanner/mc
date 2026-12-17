@@ -254,6 +254,12 @@
 
 #endif /* USE_VFS */
 
+#if defined(MC_STACKETTE) && !defined(USE_VFS)
+int vfs_current_is_extfs (void);
+int vfs_current_is_tarfs (void);
+char *vfs_get_current_dir (void);
+#endif
+
 #define mc_errno errno
 
 #ifdef WANT_PARSE_LS_LGA

@@ -7,6 +7,8 @@
 #undef strdup
 #undef free
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 /* every block has a header with its size and its table entry */

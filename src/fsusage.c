@@ -22,6 +22,7 @@
 
 #include <sys/types.h>
 
+#include <stdlib.h>
 #include "fsusage.h"
 
 int statfs ();  /* We leave the type ambiguous intentionally here */

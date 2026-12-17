@@ -566,7 +566,6 @@ static int dlg_try_hotkey (Dlg_head *h, int d_key)
     Widget_Item *hot_cur;
     Widget_Item *previous;
     int    handled, c;
-    extern input_event ();
     
     /*
      * Explanation: we don't send letter hotkeys to other widgets if
