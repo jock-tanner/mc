@@ -109,6 +109,9 @@ got_interrupt ()
 }
 
 /* Only done the first time */
+static int slang_up;
+static void slang_atexit (void);
+
 void
 slang_init (void)
 {
@@ -117,6 +120,8 @@ slang_init (void)
     Read_FD = fileno (stdin);
     SLtt_get_terminfo ();
     tcgetattr (Read_FD, &boot_mode);
+    slang_up = 1;
+    atexit (slang_atexit);
     /* 255 = ignore abort char; XCTRL('g') for abort char = ^g */
     SLang_init_tty (XCTRL('c'), 1, 0);	
     tcgetattr (Read_FD, &new_mode);
@@ -160,6 +165,9 @@ slang_shutdown ()
 {
     char *op_cap;
     
+    if (!slang_up)
+	return;
+    slang_up = 0;
     slang_shell_mode ();
     do_exit_ca_mode ();
     SLang_reset_tty ();
@@ -172,6 +180,23 @@ slang_shutdown ()
 	fprintf (stderr, SD(s_0), op_cap);
 	fflush (stderr);
     }
+}
+
+/* Restores the terminal when the program is left by exit () from anywhere
+ * (out of memory, fatal error), so that the shell does not inherit the raw
+ * mode and the alternate screen.
+ */
+static void
+slang_atexit (void)
+{
+    slang_shutdown ();
+}
+
+/* Called before a fatal message is written, to make it visible */
+void
+mc_fatal_restore (void)
+{
+    slang_shutdown ();
 }
 
 /* keypad routines */

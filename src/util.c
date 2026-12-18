@@ -488,11 +488,14 @@ char *split_extension (char *x, int pad)
 }
 
 #ifndef HAVE_MAD
+extern void mc_fatal_restore (void);
+
 void *do_xmalloc (int size)
 {
     void *m = malloc (size);
 
     if (!m){
+	mc_fatal_restore ();
 	fprintf (stderr, SD(s_6), size);
 	exit (1);
     }
