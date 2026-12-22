@@ -720,6 +720,11 @@ check_hardlinks (char *src_name, char *dst_name, struct stat *pstat)
     return 0;
 }
 
+#ifdef MC_STACKETTE
+static char *copy_buf;
+static int copy_buf_size;
+#endif
+
 int
 copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
 {
@@ -997,12 +1002,25 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
 	    goto ret2;
         }
 #ifdef MC_STACKETTE
-        buf_size = 2*1024;
+        /* One buffer for all the files: the heap is small and fragmented
+           after some files, a new 2 KiB block per file ends in "memory
+           exhausted". It shrinks if the heap has no room for 2 KiB. */
+        if (!copy_buf) {
+            for (copy_buf_size = 2*1024; copy_buf_size >= 256; copy_buf_size /= 2)
+                if ((copy_buf = (char *) malloc (copy_buf_size)) != NULL)
+                    break;
+            if (!copy_buf) {
+                copy_buf_size = 0;
+                return_status = file_error (" Cannot allocate the copy buffer \"%s\" \n %s ", dst_path);
+                goto ret3;
+            }
+        }
+        buf = copy_buf;
+        buf_size = copy_buf_size;
 #else
         buf_size = 8*1024;
-#endif
-
         buf = (char *) xmalloc (buf_size, "copy_file_file");
+#endif
     }
 
     return_status = show_file_progress (0, file_size);
@@ -1158,8 +1176,10 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
     }
 #endif
  ret:
+#ifndef MC_STACKETTE
     if (buf)
         free (buf);
+#endif
  ret0:        
  retry_dst_close:
     if (!do_remote_copy) {
