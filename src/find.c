@@ -818,7 +818,7 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
 static void do_find_1 (void);
 void do_find (void)
 {
-    dpg_enter (0);
+    dpg_enter (1);
     do_find_1 ();
     dpg_leave ();
 }
