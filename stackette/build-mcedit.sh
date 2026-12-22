@@ -21,7 +21,10 @@ if [ -n "$SPC" ]; then if [ $PROG = mc ]; then STKSPACE=${STKSPACE-0x5000}; else
 [ -n "$STKSPACE" ] && [ "${PROG:-mcedit}" = mc ] && STKSTR=${STKSTR-1}   # literals in the stack space need STKSPACE >= 0x5000
 export ACKDIR
 rm -rf $W; mkdir -p $W/s $W/o $W/p $W/nf; cd $W
-CC="$ACK -mstackette -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE ${STKSTR:+-DSTKSTR} $HEAPDBG -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
+DPGLIST=${DPGS:-chmod,chown,achown+find+file}
+# DPG_<MODULE>=page for the dpg_enter calls (the page is the position of the module's group in DPGLIST)
+DPGDEF=$(echo "$DPGLIST" | awk -F+ '{for(i=1;i<=NF;i++){n=split($i,m,",");for(j=1;j<=n;j++)printf "-DDPG_%s=%d ",toupper(m[j]),i-1}}')
+CC="$ACK -mstackette $DPGDEF -O $SPC -D_MINIX -D_POSIX_SOURCE -DHAVE_CONFIG_H -DMC_STACKETTE ${STKSTR:+-DSTKSTR} $HEAPDBG -I$H/stackette -I$H/stackette/inc -I$H -I$H/src -I$H/vfs -I$H/slang -I$H/edit -I$MINIX/include"
 # printf and scanf without floating point
 for f in doprnt doscan; do
 	$ACK -mstackette -O $SPC -c.o -o nf/$f.o -D_MINIX -D_POSIX_SOURCE -DNOFLOAT -I$MINIX/src/lib/stdio -I$MINIX/include $MINIX/src/lib/stdio/$f.c
@@ -41,7 +44,7 @@ esac
 ROOT="slang/slmemcpy slang/slmemset"
 [ -n "$STKSTR" ] && ROOT="$ROOT stackette/sd"
 DPG=
-if [ $PROG = mc ] && [ -z "$NODPG" ]; then ROOT="$ROOT stackette/dpg"; DPG=${DPGS:-chmod,chown,achown+find+file}; else ROOT="$ROOT stackette/dpgstub"; fi
+if [ $PROG = mc ] && [ -z "$NODPG" ]; then ROOT="$ROOT stackette/dpg"; DPG=$DPGLIST; else ROOT="$ROOT stackette/dpgstub"; fi
 for f in $SRC $ROOT; do
 	b=$(basename $f)
 	d=

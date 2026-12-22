@@ -634,7 +634,7 @@ static void apply_advanced_chowns (struct stat *sf)
 static void chown_advanced_cmd_1 (void);
 void chown_advanced_cmd (void)
 {
-    dpg_enter (0);
+    dpg_enter (DPG_ACHOWN);
     chown_advanced_cmd_1 ();
     dpg_leave ();
 }

@@ -2406,7 +2406,7 @@ int copy_file_file (char *s, char *d, int toplevel, int ask_overwrite)
 {
     int r;
 
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     r = copy_file_file_1 (s, d, toplevel, ask_overwrite);
     dpg_leave ();
     return r;
@@ -2416,7 +2416,7 @@ int erase_dir (char *s)
 {
     int r;
 
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     r = erase_dir_1 (s);
     dpg_leave ();
     return r;
@@ -2426,7 +2426,7 @@ int copy_dir_dir (char *s, char *d, int toplevel, int move_over)
 {
     int r;
 
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     r = copy_dir_dir_1 (s, d, toplevel, move_over);
     dpg_leave ();
     return r;
@@ -2436,7 +2436,7 @@ int move_dir_dir (char *s, char *d)
 {
     int r;
 
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     r = move_dir_dir_1 (s, d);
     dpg_leave ();
     return r;
@@ -2444,14 +2444,14 @@ int move_dir_dir (char *s, char *d)
 
 void create_op_win (int op, int with_eta)
 {
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     create_op_win_1 (op, with_eta);
     dpg_leave ();
 }
 
 void destroy_op_win (void)
 {
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     destroy_op_win_1 ();
     dpg_leave ();
 }
@@ -2460,7 +2460,7 @@ int panel_operate (int op, char *thedefault)
 {
     int r;
 
-    dpg_enter (2);
+    dpg_enter (DPG_FILE);
     r = panel_operate_1 (op, thedefault);
     dpg_leave ();
     return r;

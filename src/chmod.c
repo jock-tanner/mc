@@ -361,7 +361,7 @@ static void apply_mask (struct stat *sf)
 static void chmod_cmd_1 (void);
 void chmod_cmd (void)
 {
-    dpg_enter (0);
+    dpg_enter (DPG_CHMOD);
     chmod_cmd_1 ();
     dpg_leave ();
 }

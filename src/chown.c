@@ -248,7 +248,7 @@ static void apply_chowns (uid_t u, gid_t g)
 static void chown_cmd_1 (void);
 void chown_cmd (void)
 {
-    dpg_enter (0);
+    dpg_enter (DPG_CHOWN);
     chown_cmd_1 ();
     dpg_leave ();
 }
