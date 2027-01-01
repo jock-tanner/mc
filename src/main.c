@@ -1166,45 +1166,6 @@ static void switch_to_listing (int panel_index)
 	set_display_type (panel_index, view_listing);
 }
 
-static void listing_cmd (void)
-{
-    int   view_type;
-    static int   use_msformat;
-    static char  *user, *status;
-    WPanel *p;
-    int   display_type;
-
-    display_type = get_display_type (MENU_PANEL_IDX);
-    if (display_type == view_listing)
-	p = MENU_PANEL_IDX == 0 ? left_panel : right_panel;
-    else
-	p = 0;
-
-    view_type = display_box (p, &user, &status, &use_msformat, MENU_PANEL_IDX);
-
-    if (view_type == -1)
-	return;
-
-    switch_to_listing (MENU_PANEL_IDX);
-
-    p = MENU_PANEL_IDX == 0 ? left_panel : right_panel;    
-    free (p->user_format);
-    p->user_format = user;
-    
-    free (p->mini_status_format);
-    p->mini_status_format = status;
-     
-    p->user_mini_status = use_msformat; 
-    p->list_type = view_type;
-    
-    if (set_panel_format (p, panel_format (p))){
-	free (p->user_format);
-	p->user_format  = strdup (DEFAULT_USER_FORMAT);
-	set_panel_format (p, DEFAULT_USER_FORMAT);
-    }
-    do_refresh ();
-}
-
 void tree_cmd (void)
 {
     set_display_type (MENU_PANEL_IDX, view_tree);
@@ -1233,6 +1194,21 @@ int set_basic_panel_listing_to (int panel_index, int listing_mode)
     return 1;
 }
 
+static void listing_full_cmd (void)
+{
+    set_basic_panel_listing_to (MENU_PANEL_IDX, list_full);
+}
+
+static void listing_brief_cmd (void)
+{
+    set_basic_panel_listing_to (MENU_PANEL_IDX, list_brief);
+}
+
+static void listing_long_cmd (void)
+{
+    set_basic_panel_listing_to (MENU_PANEL_IDX, list_long);
+}
+
 void toggle_listing_cmd ()
 {
     int current = get_current_index ();
@@ -1242,11 +1218,10 @@ void toggle_listing_cmd ()
     
     switch (list_mode){
     case list_full:
+	m = list_brief;
+	break;
     case list_brief:
 	m = list_long;
-	break;
-    case list_long:
-	m = list_user;
 	break;
     default:
 	m = list_full;
@@ -1361,7 +1336,9 @@ static void
 #endif
 
 static menu_entry PanelMenu [] = {
-    { ' ', "Listing mode...",	'L',        listing_cmd },
+    { ' ', "Full listing",	'U',        listing_full_cmd },
+    { ' ', "Brief (2 columns)",	'B',        listing_brief_cmd },
+    { ' ', "Long listing",	'L',        listing_long_cmd },
     { ' ', "Quick view",        'Q',        quick_view_cmd }, 
     { ' ', "Info",              'I',        info_cmd },
     { ' ', "Tree",              'T',        tree_cmd },
@@ -1382,7 +1359,9 @@ static menu_entry PanelMenu [] = {
 };
 
 static menu_entry RightMenu [] = {
-    { ' ', "Listing mode...",	'L',        listing_cmd },
+    { ' ', "Full listing",	'U',        listing_full_cmd },
+    { ' ', "Brief (2 columns)",	'B',        listing_brief_cmd },
+    { ' ', "Long listing",	'L',        listing_long_cmd },
     { ' ', "Quick view",        'Q',        quick_view_cmd }, 
     { ' ', "Info",              'I',        info_cmd },
     { ' ', "Tree",              'T',        tree_cmd },

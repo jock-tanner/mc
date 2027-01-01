@@ -26,6 +26,5 @@ char *tree (char *dir) { return 0; }
 void interactive_display (char *f, char *n) { }
 void *info_new (void) { return 0; }
 void *sort_box (void *f, int *r, int *c) { return f; }
-int display_box (void *p, char **u, char **m, int *f, int n) { return 0; }
 void confirm_box (void) { }
 void display_bits_box (void) { }
