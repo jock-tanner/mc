@@ -143,7 +143,7 @@ static int height;
 #define MINHEIGHT 5
 
 #define BX      12
-#define BY      11
+#define BY      8
 
 #define B_2LEFT B_USER
 #define B_2RIGHT B_USER + 1
@@ -279,9 +279,9 @@ static int layout_callback (struct Dlg_head *h, int Id, int Msg)
     	old_output_lines     = -1;
 	attrset (REVERSE_COLOR);
 	dlg_erase (h);
-	draw_box (h, 1, 2, 12, 56);
+	draw_box (h, 1, 2, 9, 56);
 	draw_box (h, 2, 5, 6, 24);
-	draw_box (h, 2, 31, 9, 24);
+	draw_box (h, 2, 31, 6, 24);
 
 	attrset (COLOR_HOT_NORMAL);
 	dlg_move (h, 1, 24);
@@ -355,7 +355,7 @@ static void init_layout (void)
 {
     int i;
 
-    layout_dlg = create_dlg (0, 0, 14, 60, dialog_colors, layout_callback,
+    layout_dlg = create_dlg (0, 0, 11, 60, dialog_colors, layout_callback,
 			     "[Layout]", "layout", DLG_CENTER | DLG_GRID);
 			     
     x_set_dialog_title (layout_dlg, "Layout");
@@ -372,16 +372,16 @@ static void init_layout (void)
 #ifndef HAVE_X
     if (console_flag){
 	add_widget (layout_dlg,
-		    button_new (9, 36, B_MINUS, "-", '-', 0, bminus_cback, 0, NULL));
+		    button_new (6, 36, B_MINUS, "-", '-', 0, bminus_cback, 0, NULL));
 	add_widget (layout_dlg,
-		    button_new (9, 33, B_PLUS, "+", '+', 0, bplus_cback, 0, NULL));
+		    button_new (6, 33, B_PLUS, "+", '+', 0, bplus_cback, 0, NULL));
     }
 #endif    
 
 #define XTRACT(i) *check_options[i].variable, check_options[i].text,                             check_options[i].hkey, check_options[i].hpos,  check_options[i].tkname
 
     for (i = 0; i < 3; i++){
-	check_options [i].widget = check_new (8 - i, 33, XTRACT(i));
+	check_options [i].widget = check_new (5 - i, 33, XTRACT(i));
 	add_widgetl (layout_dlg, check_options [i].widget, XV_WLAY_BELOWCLOSE);
     }
 #ifdef HAVE_XVIEW
