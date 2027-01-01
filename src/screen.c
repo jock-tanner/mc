@@ -133,10 +133,7 @@ string_file_type (file_entry *fe, int len)
 {
     static char buffer [2];
 
-    /* marked files show as # whatever the terminal does with colors/bold */
-    if (fe->f.marked)
-	buffer [0] = '#';
-    else if (S_ISDIR (fe->buf.st_mode))
+    if (S_ISDIR (fe->buf.st_mode))
 	buffer [0] = PATH_SEP;
     else if (S_ISSOCK (fe->buf.st_mode))
 	buffer [0] = '=';
