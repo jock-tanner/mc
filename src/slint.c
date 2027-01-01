@@ -273,6 +273,12 @@ char *color_terminals [] = {
     0
 };
 
+/* The slang color table has only 64 entries here, so the mono bold and
+ * bold+reverse attributes (A_BOLD is 0x40) live in free slots below 64.
+ */
+#define BOLD_IDX    33
+#define BOLDREV_IDX 34
+
 int has_colors ()
 {
     char *terminal = getenv (SD(s_1));
@@ -293,9 +299,9 @@ int has_colors ()
     if (SLtt_Use_Ansi_Colors){
 	init_pair (A_REVERSE, "black", "white");
     } else {
-	SLtt_set_mono (A_BOLD,    NULL, SLTT_BOLD_MASK);
+	SLtt_set_mono (BOLD_IDX,    NULL, SLTT_BOLD_MASK);
 	SLtt_set_mono (A_REVERSE, NULL, SLTT_REV_MASK);
-	SLtt_set_mono (A_BOLD|A_REVERSE, NULL, SLTT_BOLD_MASK | SLTT_REV_MASK);
+	SLtt_set_mono (BOLDREV_IDX, NULL, SLTT_BOLD_MASK | SLTT_REV_MASK);
     }
     return SLtt_Use_Ansi_Colors;
 }
@@ -304,13 +310,17 @@ void
 attrset (int color)
 {
     if (!SLtt_Use_Ansi_Colors){
+	if (color == A_BOLD)
+	    color = BOLD_IDX;
+	else if (color == (A_BOLD | A_REVERSE))
+	    color = BOLDREV_IDX;
 	SLsmg_set_color (color);
 	return;
     }
     
     if (color & A_BOLD){
 	if (color == A_BOLD)
-	    SLsmg_set_color (A_BOLD);
+	    SLsmg_set_color (BOLD_IDX);
 	else
 	    SLsmg_set_color ((color & (~A_BOLD)) + 8);
 	return;
