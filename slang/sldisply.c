@@ -788,10 +788,9 @@ void SLtt_set_color_esc (int obj, char *esc)
 
 
 
-static int last_i;
-
 void SLtt_set_alt_char_set (int i)
 {
+   static int last_i;
    if (SLtt_Has_Alt_Charset == 0) return;
    if (i == last_i) return;
    SLtt_write_string (i ? Start_Alt_Chars_Str : End_Alt_Chars_Str );
@@ -964,22 +963,6 @@ static void send_attr_str(SLang_Char_Type *s)
    register SLang_Char_Type sh;
    int color, last_color = -1;
    
-   /* Never trust the tracked state when a piece of text starts: if the
-    * terminal is in the graphics set (a lost or misordered SI), this is where
-    * it gets back out. It costs one byte per updated piece of a row.
-    */
-   if (SLtt_Has_Alt_Charset && End_Alt_Chars_Str != NULL && *s != 0
-#ifdef linux_unicode
-       && ((*s & 0x800000) == 0))
-#else
-       && ((*s & 0x8000) == 0))
-#endif
-     {
-	SLtt_write_string (End_Alt_Chars_Str);
-	last_i = 0;
-	Current_Fgbg &= ~SLTT_ALTC_MASK;
-     }
-
    p = out;
    while (0 != (sh = *s++))
      {
