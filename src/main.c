@@ -1760,6 +1760,7 @@ static void save_setup_cmd (void)
 {
     save_setup ();
     sync_profiles ();
+    sync ();
     message (0, SD(s_21), " Setup saved to ~/" PROFILE_NAME);
 }
 
