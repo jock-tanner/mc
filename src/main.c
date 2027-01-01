@@ -2256,6 +2256,14 @@ static void do_nc (void)
     }
     done_mc ();
 
+#ifdef MC_STACKETTE
+    /* Without auto save the teardown below only frees memory and saves
+     * nothing (the profile is forgotten), and after "Save setup" it hangs
+     * the exit with the screen already restored. The process is ending.
+     */
+    if (!auto_save_setup)
+	return;
+#endif
     destroy_dlg (midnight_dlg);
     done_mc_profile ();
 }
