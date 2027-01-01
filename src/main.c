@@ -1448,10 +1448,6 @@ static menu_entry OptMenu [] = {
     { ' ', "Configuration...",    'C', configure_box },
     { ' ', "Layout...",           'L', layout_cmd },
     { ' ', "cOnfirmation...",     'O', confirm_box },
-    { ' ', "Display bits...",     'D', display_bits_box },
-#if !defined(HAVE_X) && !defined(OS2_NT)
-    { ' ', "learn Keys...",       'K', learn_keys },
-#endif
 #ifdef USE_VFS    
     { ' ', "Virtual FS...",	  'V', configure_vfs },
 #endif
