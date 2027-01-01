@@ -11,6 +11,8 @@ enum {
 };
 
 #define KEY_F(x) 1000+x
+#define KEY_CTRL_HOME 1500
+#define KEY_CTRL_END  1501
 
 #define ACS_VLINE SLSMG_VLINE_CHAR
 #define ACS_HLINE SLSMG_HLINE_CHAR

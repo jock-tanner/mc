@@ -237,6 +237,23 @@ key_define_t xterm_key_defines [] = {
     { 0, 0, MCKEY_NOACTION },
 };
 
+/* What xterm-like terminals send for Shift+Fn and Ctrl+Home/End */
+key_define_t xterm_mod_keys [] = {
+    { KEY_F(11),  ESC_STR "[1;2P", MCKEY_NOACTION },
+    { KEY_F(12),  ESC_STR "[1;2Q", MCKEY_NOACTION },
+    { KEY_F(13),  ESC_STR "[1;2R", MCKEY_NOACTION },
+    { KEY_F(14),  ESC_STR "[1;2S", MCKEY_NOACTION },
+    { KEY_F(15),  ESC_STR "[15;2~", MCKEY_NOACTION },
+    { KEY_F(16),  ESC_STR "[17;2~", MCKEY_NOACTION },
+    { KEY_F(17),  ESC_STR "[18;2~", MCKEY_NOACTION },
+    { KEY_F(18),  ESC_STR "[19;2~", MCKEY_NOACTION },
+    { KEY_F(19),  ESC_STR "[20;2~", MCKEY_NOACTION },
+    { KEY_F(20),  ESC_STR "[21;2~", MCKEY_NOACTION },
+    { KEY_CTRL_HOME, ESC_STR "[1;5H", MCKEY_NOACTION },
+    { KEY_CTRL_END,  ESC_STR "[1;5F", MCKEY_NOACTION },
+    { 0, 0, MCKEY_NOACTION },
+};
+
 key_define_t mc_default_keys [] = {
     { ESC_CHAR,	ESC_STR, MCKEY_ESCAPE },
     { ESC_CHAR, ESC_STR ESC_STR, MCKEY_NOACTION },
@@ -268,6 +285,7 @@ void init_key (void)
 	define_sequences (xterm_key_defines);
     
     define_sequences (mc_bindings);
+    define_sequences (xterm_mod_keys);
     
 #ifdef HAVE_SLANG
     input_fd = fileno (stdin);
