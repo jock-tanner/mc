@@ -27,7 +27,7 @@
 #include <stdio.h>
 #include <errno.h>
 #ifdef HAVE_UNISTD_H
-#   include <unistd.h>	/* For chdir(), readlink() and getwd()/getcwd() */
+#   include <unistd.h>	/* For chdir() and getwd()/getcwd() */
 #endif
 #include "mem.h"
 #include "mad.h"
@@ -135,14 +135,7 @@ string_file_type (file_entry *fe, int len)
 
     if (S_ISDIR (fe->buf.st_mode))
 	buffer [0] = PATH_SEP;
-    else if (S_ISLNK (fe->buf.st_mode)) {
-        if (fe->f.link_to_dir)
-            buffer [0] = '~';
-        else if (fe->f.stalled_link)
-            buffer [0] = '!';
-        else
-	    buffer [0] = '@';
-    } else if (S_ISSOCK (fe->buf.st_mode))
+    else if (S_ISSOCK (fe->buf.st_mode))
 	buffer [0] = '=';
     else if (S_ISCHR (fe->buf.st_mode))
 	buffer [0] = '-';
@@ -180,8 +173,6 @@ STKCONST s_11[] = "%10s";
 STKCONST s_12[] = "/%-*s";
 STKCONST s_13[] = "  %s bytes in %d file%s";
 STKCONST s_14[] = "%-*s";
-STKCONST s_15[] = "-> %-*s";
-STKCONST s_16[] = "<readlink failed>";
 STKCONST s_17[] = "%*s%-s%*s";
 STKCONST s_18[] = "full";
 STKCONST s_19[] = "half";
@@ -526,24 +517,6 @@ display_mini_info (WPanel *panel)
     }
 
     set_colors (panel);
-#ifndef OS2_NT    
-    if (S_ISLNK (panel->dir.list [panel->selected].buf.st_mode)){
-	char *link;
-	static char link_target [MC_MAXPATHLEN];
-	int  len;
-
-	link = concat_dir_and_file (panel->cwd, panel->dir.list [panel->selected].fname);
-	len = mc_readlink (link, link_target, MC_MAXPATHLEN);
-	free (link);
-	if (len > 0){
-	    link_target[len] = 0;
-	    printw (SD(s_15), panel->widget.cols - 5,
-		     name_trunc (link_target, panel->widget.cols - 5));
-	} else 
-	    addstr (SD(s_16));
-	return;
-    }
-#endif
     if (panel->user_mini_status){
 	static char *err;
 
@@ -1597,8 +1570,7 @@ next_page (WPanel *panel)
 static void next_page_key (WPanel *panel)
 {
     if (console_flag&&ctrl_pressed()&&
-	(S_ISDIR(selection (panel)->buf.st_mode) ||
-	 link_isdir (selection (panel))))
+	S_ISDIR(selection (panel)->buf.st_mode))
         do_cd (selection (panel)->fname, cd_exact);
     else
 	next_page (panel);
@@ -1806,12 +1778,10 @@ start_search (WPanel *panel)
 void
 do_enter (WPanel *panel)
 {
-    if (S_ISDIR (selection (panel)->buf.st_mode)
-	|| link_isdir (selection (panel))){
+    if (S_ISDIR (selection (panel)->buf.st_mode)){
 	do_cd (selection (panel)->fname, cd_exact);
     } else { 
-	if (is_exe (selection (panel)->buf.st_mode) &&
-	    if_link_is_exe (selection (panel))) {
+	if (is_exe (selection (panel)->buf.st_mode)) {
 	    if (vfs_current_is_local ()) {
 	        char *tmp = copy_strings (".", PATH_SEP_STR, selection (panel)->fname, 0);
 	        if (!confirm_execute || (query_dialog (" The Midnight Commander ",
@@ -1853,51 +1823,6 @@ chdir_other_panel (WPanel *panel)
     move_down (panel);
     
     free (new_dir);
-}
-
-static void
-chdir_to_readlink (WPanel *panel)
-{
-    char *new_dir;
-
-    if (get_other_type () != view_listing)
-	return;
-
-    if (S_ISLNK (cpanel->dir.list [cpanel->selected].buf.st_mode)) {
-	static char buffer [MC_MAXPATHLEN];
-	char *p;
-	int i;
-	struct stat mybuf;
-	
-	i = readlink (selection (cpanel)->fname, buffer, MC_MAXPATHLEN);
-	if (i < 0)
-	    return;
-	if (mc_stat (selection (cpanel)->fname, &mybuf) < 0)
-	    return;
-	buffer [i] = 0;
-	if (!S_ISDIR (mybuf.st_mode)) {
-	    p = strrchr (buffer, PATH_SEP);
-	    if (p && !p[1]) {
-		*p = 0;
-		p = strrchr (buffer, PATH_SEP);
-	    }
-	    if (!p)
-	        return;
-	    p[1] = 0;
-	}
-	if (*buffer == PATH_SEP)
-	    new_dir = strdup (buffer);
-	else
-	    new_dir = concat_dir_and_file (cpanel->cwd, buffer);
-
-	change_panel ();
-	do_cd (new_dir, cd_exact);
-	change_panel ();
-	
-	move_down (panel);
-	    
-	free (new_dir);
-    }
 }
 
 static key_map panel_keymap [] = {
@@ -1948,7 +1873,6 @@ static key_map panel_keymap [] = {
 	
     { XCTRL('t'), mark_file },
     { ALT('o'),   chdir_other_panel },
-    { ALT('l'),   chdir_to_readlink },
     { 0, 0 }
 };
     

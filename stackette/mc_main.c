@@ -23,7 +23,6 @@ void learn_keys (void) { }
 /* find, chmod/chown, help, info and the configuration boxes are left out */
 char *cd_dialog (void) { return 0; }
 char *tree (char *dir) { return 0; }
-void symlink_dialog (char *a, char *b, char **c, char **d) { *c = 0; *d = 0; }
 void interactive_display (char *f, char *n) { }
 void *info_new (void) { return 0; }
 void *sort_box (void *f, int *r, int *c) { return f; }

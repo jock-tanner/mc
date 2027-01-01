@@ -50,8 +50,6 @@ typedef struct {
     struct { 
 	unsigned int marked:1;		/* File marked in pane window */
 	unsigned int exists:1;		/* Use for rereading file */
-	unsigned int link_to_dir:1;	/* If this is a link, does it point to directory? */
-	unsigned int stalled_link:1;    /* If this is a symlink and points to Charon's land */
     } f;
     char *cache;
 } file_entry;
@@ -71,9 +69,8 @@ int set_zero_dir (dir_list *list);
 
 #ifdef DIR_H_INCLUDE_HANDLE_DIRENT
 int handle_dirent (dir_list *list, char *filter, struct dirent *dp,
-		   struct stat *buf1, int next_free, int *link_to_dir, int *stalled_link);
-int handle_path (dir_list *list, char *path, struct stat *buf1, int next_free, 
-		   int *link_to_dir, int *stalled_link);
+		   struct stat *buf1, int next_free);
+int handle_path (dir_list *list, char *path, struct stat *buf1, int next_free);
 #endif
 
 /* Sorting functions */
@@ -108,8 +105,6 @@ typedef struct {
 
 extern sort_orders_t sort_orders [SORT_TYPES_TOTAL];
 
-int link_isdir (file_entry *);
-int if_link_is_exe (file_entry *file);
 
 extern int show_backups;
 extern int show_dot_files;

@@ -79,7 +79,6 @@ static struct {
     char   *tk;
 } check_options [] = {
    {"safe deLete",       &know_what_am_i_doing, TOGGLE_VARIABLE,    0,'l', 7, "safe-del" },
-   {"cd follows linKs",  &cd_symlinks,       TOGGLE_VARIABLE,       0,'k',14, "cd-follow" },
    {"advanced choWn",    &advanced_chfns,    TOGGLE_VARIABLE,       0,'w',12, "achown" },
    {"lYnx-like motion",  &navigate_with_arrows,TOGGLE_VARIABLE,     0,'y', 1, "lynx" },
    {"Rotating dash",     &nice_rotating_dash,TOGGLE_VARIABLE,       0,'r', 0, "rotating" },
@@ -114,7 +113,7 @@ static int configure_callback (struct Dlg_head *h, int Id, int Msg)
 	dlg_erase (h);
 	
 	draw_box (h, 1, 2, 17, 62);
-	draw_box (h, PY, PX, 8, 27);
+	draw_box (h, PY, PX, 7, 27);
 	draw_box (h, OY, OX, 14, 27);
 	draw_box (h, RY, RX, 5, 27);
 	break;
@@ -166,8 +165,8 @@ static void init_configure (void)
     add_widgetl (conf_dlg, label_new (RY, RX + 1, "Pause after run...", "label-pause"),
         XV_WLAY_BELOWOF);
 
-    for (i = 0; i < 6; i++){
-	check_options [i+12].widget = check_new (PY + (6-i), PX+2,
+    for (i = 0; i < 5; i++){
+	check_options [i+12].widget = check_new (PY + (5-i), PX+2,
 						  XTRACT(i+12));
 	add_widgetl (conf_dlg, check_options [i+12].widget,
 	    XV_WLAY_BELOWCLOSE);

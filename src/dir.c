@@ -49,7 +49,7 @@ static int reverse = 1;
 /* Are the files sorted case sensitively? */
 static int case_sensitive = OS_SORT_CASE_SENSITIVE_DEFAULT;
 
-#define MY_ISDIR(x) ( (S_ISDIR (x->buf.st_mode) || x->f.link_to_dir) ? 1 : 0)
+#define MY_ISDIR(x) ( S_ISDIR (x->buf.st_mode) ? 1 : 0)
 
 sort_orders_t sort_orders [SORT_TYPES_TOTAL] = {
     { "Unsorted",    unsorted },
@@ -234,14 +234,6 @@ file_type_to_num (const file_entry *fe)
     
     if (S_ISDIR (s->st_mode))
 	return 0;
-    if (S_ISLNK (s->st_mode)){
-	if (fe->f.link_to_dir)
-	    return 1;
-	if (fe->f.stalled_link)
-	    return 2;
-	else
-	    return 3;
-    }
     if (S_ISSOCK (s->st_mode))
 	return 4;
     if (S_ISCHR (s->st_mode))
@@ -344,8 +336,6 @@ add_dotdot_to_list (dir_list *list, int index)
     (list->list) [index].fnamelen = 2;
     (list->list) [index].fname = strdup ("..");
     (list->list) [index].cache = NULL;
-    (list->list) [index].f.link_to_dir = 0;
-    (list->list) [index].f.stalled_link = 0;
 
     /* FIXME: We need to get the panel definition! to use file_mark */
     (list->list) [index].f.marked = 0;
@@ -388,8 +378,7 @@ int set_zero_dir (dir_list *list)
 /* If you change handle_dirent then check also handle_path. */
 /* Return values: -1 = failure, 0 = don't add, 1 = add to the list */
 int handle_dirent (dir_list *list, char *filter, struct dirent *dp,
-		   struct stat *buf1, int next_free, int *link_to_dir,
-		   int *stalled_link)
+		   struct stat *buf1, int next_free)
 {
     if (dp->d_name [0] == '.' && dp->d_name [1] == 0)
 	return 0;
@@ -408,17 +397,7 @@ int handle_dirent (dir_list *list, char *filter, struct dirent *dp,
     if (S_ISDIR (buf1->st_mode))
 	tree_check (dp->d_name);
     
-    /* A link to a file or a directory? */
-    *link_to_dir = 0;
-    *stalled_link = 0;
-    if (S_ISLNK(buf1->st_mode)){
-	struct stat buf2;
-	if (!mc_stat (dp->d_name, &buf2))
-	    *link_to_dir = S_ISDIR(buf2.st_mode) != 0;
-	else
-	    *stalled_link = 1;
-    }
-    if (!(S_ISDIR(buf1->st_mode) || *link_to_dir) && filter &&
+    if (!(S_ISDIR(buf1->st_mode)) && filter &&
 	!regexp_match (filter, dp->d_name, match_file))
 	return 0;
 
@@ -436,8 +415,7 @@ int handle_dirent (dir_list *list, char *filter, struct dirent *dp,
    If you change handle_path then check also handle_dirent. */
 /* Return values: -1 = failure, 0 = don't add, 1 = add to the list */
 int handle_path (dir_list *list, char *path,
-		   struct stat *buf1, int next_free, int *link_to_dir,
-		   int *stalled_link)
+		   struct stat *buf1, int next_free)
 {
     if (path [0] == '.' && path [1] == 0)
 	return 0;
@@ -447,16 +425,6 @@ int handle_path (dir_list *list, char *path,
     if (S_ISDIR (buf1->st_mode))
 	tree_check (path);
     
-    /* A link to a file or a directory? */
-    *link_to_dir = 0;
-    *stalled_link = 0;
-    if (S_ISLNK(buf1->st_mode)){
-	struct stat buf2;
-	if (!mc_stat (path, &buf2))
-	    *link_to_dir = S_ISDIR(buf2.st_mode) != 0;
-	else
-	    *stalled_link = 1;
-    }
 
     /* Need to grow the *list? */
     if (next_free == list->size){
@@ -471,8 +439,6 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
     DIR           *dirp;
     struct dirent *dp;
     int           status;
-    static int           link_to_dir;
-    static int           stalled_link;
     int           next_free = 0;
     static struct stat   buf;
     int dotdot_found = 0;
@@ -484,8 +450,7 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
 	return set_zero_dir (list);
     }
     for (dp = mc_readdir (dirp); dp; dp = mc_readdir (dirp)){
-	status = handle_dirent (list, filter, dp, &buf, next_free, &link_to_dir,
-	    &stalled_link);
+	status = handle_dirent (list, filter, dp, &buf, next_free);
 	if (status == 0)
 	    continue;
 	if (status == -1)
@@ -496,8 +461,6 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
 	    return next_free;
 	list->list [next_free].cache = NULL; 
 	list->list [next_free].f.marked = 0;
-	list->list [next_free].f.link_to_dir = link_to_dir;
-	list->list [next_free].f.stalled_link = stalled_link;
 	FE_STAT (list->list [next_free].buf, buf);
 	if (strcmp (dp->d_name, SD(s_0) ) == 0)
 	    dotdot_found = 1;
@@ -518,29 +481,6 @@ int do_load_dir(dir_list *list, sortfn *sort, int reverse, int case_sensitive, c
     mc_closedir (dirp);
     end_tree_check (NULL);
     return next_free;
-}
-
-int link_isdir (file_entry *file)
-{
-    struct stat b;
-    
-    if (S_ISLNK (file->buf.st_mode)){
-	mc_stat (file->fname, &b);
-	if (S_ISDIR (b.st_mode))
-	    return 1;
-    }
-    return 0;
-}
- 
-int if_link_is_exe (file_entry *file)
-{
-    struct stat b;
-
-    if (S_ISLNK (file->buf.st_mode)){
-	mc_stat (file->fname, &b);
-	return is_exe (b.st_mode);
-    }
-    return 1;
 }
 
 static dir_list dir_copy = { 0, 0 };
@@ -581,8 +521,6 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
     int           i;
     int           found;
     int           status;
-    static int           link_to_dir;
-    static int           stalled_link;
     static struct stat   buf;
     int		  tmp_len;  /* For optimisation */
     int 	  dotdot_found = 0; 
@@ -600,13 +538,10 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
 	dir_copy.list [i].fname =    list->list [i].fname;
 	dir_copy.list [i].cache =    list->list [i].cache;
 	dir_copy.list [i].f.marked = list->list [i].f.marked;
-	dir_copy.list [i].f.link_to_dir = list->list [i].f.link_to_dir;
-	dir_copy.list [i].f.stalled_link = list->list [i].f.stalled_link;
     }
 
     for (dp = mc_readdir (dirp); dp; dp = mc_readdir (dirp)){
-	status = handle_dirent (list, filter, dp, &buf, next_free, &link_to_dir,
-	    &stalled_link);
+	status = handle_dirent (list, filter, dp, &buf, next_free);
 	if (status == 0)
 	    continue;
 	if (status == -1) {
@@ -641,8 +576,6 @@ int do_reload_dir (dir_list *list, sortfn *sort, int count, int rev,
 	if (!list->list [next_free].fname)
 	    return next_free;
 	list->list [next_free].cache = NULL;
-	list->list [next_free].f.link_to_dir = link_to_dir;
-	list->list [next_free].f.stalled_link = stalled_link;
 	FE_STAT (list->list [next_free].buf, buf);
 	if (strcmp (dp->d_name, SD(s_0) ) == 0)
 	    dotdot_found = 1;

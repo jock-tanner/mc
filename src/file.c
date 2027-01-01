@@ -145,8 +145,6 @@ int preserve_uidgid = 1;
 /* If off, it gets a little scrict with dangerous operations */
 int know_what_am_i_doing = 1;
 
-int stable_symlinks = 0;
-
 /* The next two are not static, since they are used on background.c */
 /* Controls appending to files, shared with filequery.c */
 int do_append = 0;
@@ -177,7 +175,6 @@ struct link *linklist = NULL;
 struct re_pattern_buffer rx;
 struct re_registers regs;
 static char *dest_mask = NULL;
-static int op_follow_symlinks = 0;
 
 /* File operate window sizes */
 #define WX 60
@@ -817,71 +814,6 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
     	    /* We have made a hardlink - no more processing is necessary */
     	    return return_status;
         }
-        if (S_ISLNK (sb.st_mode) && (!toplevel || !op_follow_symlinks)){
-	    static char *link_target;
-	    int len;
-
-	    if (!link_target)
-		link_target = (char *) xmalloc (MC_MAXPATHLEN, "link_target");
-
-        retry_src_readlink:
-	    len = mc_readlink (src_path, link_target, MC_MAXPATHLEN);
-	    if (len < 0){
-	        return_status = file_error
-		    (" Cannot read source link \"%s\" \n %s ", src_path);
-	        if (return_status == FILE_RETRY)
-		    goto retry_src_readlink;
-	        return return_status;
-	    }
-	    link_target [len] = 0;
-	    if (stable_symlinks && *link_target != PATH_SEP) {
-		char *p, *q, *r, *s;
-		
-		p = strdup (src_path);
-		r = strrchr (p, PATH_SEP);
-		if (r) {
-		    r[1] = 0;
-		    if (*dst_path == PATH_SEP)
-		        q = strdup (dst_path);
-		    else
-		    	q = copy_strings (p, dst_path, 0);
-		    r = strrchr (q, PATH_SEP);
-		    if (r) {
-		        r[1] = 0;
-		        s = copy_strings (p, link_target, NULL);
-		        strcpy (link_target, s);
-		        free (s);
-			s = diff_two_paths (q, link_target);
-			if (s) {
-			    strcpy (link_target, s);
-			    free (s);
-			}
-		    }
-		    free (q);
-		}
-		free (p);
-	    }
-	    
-        retry_dst_symlink:
-	    if (mc_symlink (link_target, dst_path) == 0)
-	        /* Success */
-	        return FILE_CONT;
-	    /*
-	     * if dst_exists, it is obvious that this had failed.
-	     * We can delete the old symlink and try again...
-	     */
-	    if (dst_exists && S_ISLNK (sb2.st_mode)) {
-	        if (!mc_unlink (dst_path))
-	            if (mc_symlink (link_target, dst_path) == 0)
-	                /* Success */
-	                return FILE_CONT;
-	    } 
-	    return_status = file_error
-		(" Cannot create target symlink \"%s\" \n %s ", dst_path);
-	    if (return_status == FILE_RETRY)
-		goto retry_dst_symlink;
-	    return return_status;
-        }
 #endif /* !OS_NT */
         if (S_ISCHR (sb.st_mode) || S_ISBLK (sb.st_mode) || S_ISFIFO (sb.st_mode)
             || S_ISSOCK (sb.st_mode)){
@@ -965,12 +897,6 @@ copy_file_file (char *src_path, char *dst_path, int toplevel, int ask_overwrite)
     utb.modtime = sb.st_mtime;
     file_size = sb.st_size;
     
-    /* If the target is a symlink and we do not want to append, we should
-       unlink it first... */
-       
-    if (dst_exists && !do_append && S_ISLNK (sb2.st_mode))
-        mc_unlink (dst_path);
-
     /* Create the new regular file with small permissions initially,
        to not create a security hole.  */
 
@@ -1263,19 +1189,6 @@ copy_dir_dir (char *s, char *d, int toplevel, int move_over)
     	return return_status;
     }
 
-/* Can someone answer: can cbuf be a link? How? */    
-    if (S_ISLNK (cbuf.st_mode) && (!toplevel && dive_into_subdirs)){
-        /* We want to replicate the symlink, not to copy the directory :-) */
-        int result;
-        
-        if (!mc_stat (d, &buf) && toplevel && dive_into_subdirs){
-	    dest_dir = concat_dir_and_file (d, x_basename (s));
-    	    result = copy_file_file (s, dest_dir, 1, 1);
-    	    free (dest_dir);
-    	    return result;
-        } else
-    	    return copy_file_file (s, d, 0, 1);
-    }
     if (!S_ISDIR (cbuf.st_mode)){
 	return_status = file_error (" Source directory \"%s\" is not a directory ", s);
 	if (return_status == FILE_RETRY)
@@ -1734,7 +1647,7 @@ is_wildcarded (char *p)
 char *
 file_mask_dialog (char *header, char *text, char *def_text, int only_one, int *do_background)
 {
-#define FMDY 13
+#define FMDY 12
     static int source_easy_patterns;
     static char *source_mask, *orig_mask, *dest_dir;
     const char *error;
@@ -1744,18 +1657,14 @@ file_mask_dialog (char *header, char *text, char *def_text, int only_one, int *d
     static QuickDialog Quick_input;
     static QuickWidget quick_widgets [] = {
 /* preserve UID/GID must be the first one */    
-    { quick_checkbox, 3, 64, 8, FMDY, "preserve UIDs/GIDs", 'U', 9, 0,
+    { quick_checkbox, 3, 64, 7, FMDY, "preserve UIDs/GIDs", 'U', 9, 0,
       &preserve_uidgid, 0, XV_WLAY_BELOWCLOSE, "preserve" },
-    { quick_checkbox, 42, 64, 8, FMDY, "Stable Symlinks", 'S', 0, 0,
-      &stable_symlinks, 0, XV_WLAY_BELOWCLOSE, "stab-sym" },
-    { quick_checkbox, 23, 64, 7, FMDY, "Dive into subdir if exists", 'D', 0, 0, 
+    { quick_checkbox, 32, 64, 7, FMDY, "Dive into subdir if exists", 'D', 0, 0, 
       &dive_into_subdirs, 0, XV_WLAY_RIGHTOF, "dive" },
-    { quick_checkbox, 3, 64, 7, FMDY, "follow sYmlinks", 'y', 8, 0, 
-      &op_follow_symlinks, 0, XV_WLAY_BELOWOF, "follow" },
 #ifdef HAVE_XVIEW
-#define FMDI1 7
-#define FMDI2 4
-#define FMDC  6
+#define FMDI1 5
+#define FMDI2 2
+#define FMDC  4
     { quick_input, 3, 64, 6, FMDY, 0, 0, 58, 0, 
       0, 0, XV_WLAY_BELOWCLOSE, "" },
 #endif
@@ -1765,26 +1674,25 @@ file_mask_dialog (char *header, char *text, char *def_text, int only_one, int *d
     { quick_input, 3, 64, 3, FMDY, 0 /* default text */, 0, 58, 
       0, 0, 0, XV_WLAY_BELOWCLOSE, "input-def" },
 #ifndef HAVE_XVIEW      
-#define FMDI1 6
-#define FMDI2 7
-#define FMDC 5
+#define FMDI1 4
+#define FMDI2 5
+#define FMDC 3
     { quick_input, 3, 64, 6, FMDY, 0, 0, 58, 0, 
       0, 0, XV_WLAY_BELOWCLOSE, "input2" },
 #endif      
-#define FMDI0 8	  
+#define FMDI0 6	  
     { quick_label, 2, 64, 2, FMDY, 0, 0, 0, 0, 0, 0, XV_WLAY_DONTCARE, "ql" },
 #define SKIP 2
-    { quick_button, 42, 64, 9, FMDY, "[ Cancel ]", 'C', 2, B_CANCEL, 0, 0, 0,
+    { quick_button, 42, 64, 8, FMDY, "[ Cancel ]", 'C', 2, B_CANCEL, 0, 0, 0,
 	  "cancel" },
 #ifdef WITH_BACKGROUND
 #undef SKIP
 #define SKIP 3
-    { quick_button, 25, 64, 9, FMDY, "[ Background ]", 'B', 2, B_USER, 0, 0, 0, "back" },
+    { quick_button, 25, 64, 8, FMDY, "[ Background ]", 'B', 2, B_USER, 0, 0, 0, "back" },
 #endif
-    { quick_button, 15, 64, 9, FMDY, "[ Ok ]", 'O', 2, B_ENTER, 0, 0, 0, "ok" },
+    { quick_button, 15, 64, 8, FMDY, "[ Ok ]", 'O', 2, B_ENTER, 0, 0, 0, "ok" },
     { 0 } };
     source_easy_patterns = easy_patterns;
-    stable_symlinks = 0;
     quick_widgets [FMDC].result = &source_easy_patterns;
     quick_widgets [FMDI1].text = easy_patterns ? "*" : "^\\(.*\\)$";
     notroot = (geteuid ()) ? 1 : 0;

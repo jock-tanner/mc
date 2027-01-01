@@ -157,7 +157,6 @@ STKCONST s_7[] = "%d";
 STKCONST s_8[] = "%s=%s";
 STKCONST s_9[] = "%s (%d)";
 STKCONST s_10[] = "0123456789;?";
-STKCONST s_11[] = "../";
 
 char *trim (char *s, char *d, int len)
 {
@@ -288,7 +287,6 @@ char *string_perm (mode_t mode_bits)
     if (ismode (mode_bits, S_IFCHR)) mode [0] = 'c';
     if (ismode (mode_bits, S_IFBLK)) mode [0] = 'b';
     if (ismode (mode_bits, S_ISVTX)) mode [9] = (mode [9] == 'x') ? 't' : 'T';
-    if (ismode (mode_bits, S_IFLNK)) mode [0] = 'l';
     if (ismode (mode_bits, S_IFIFO)) mode [0] = 's';
 #endif
     return mode;
@@ -1022,127 +1020,6 @@ char *reverse_string (char *string)
 	string [len-i-1] = c;
     }
     return string;
-}
-
-char *resolve_symlinks (char *path)
-{
-    char *buf, *buf2, *p, *q, *r, c;
-    int len;
-    struct stat mybuf;
-    
-    if (*path != PATH_SEP)
-        return NULL;
-    r = buf = xmalloc (MC_MAXPATHLEN, "resolve symlinks");
-    buf2 = xmalloc (MC_MAXPATHLEN, "resolve symlinks"); 
-    *r++ = PATH_SEP;
-    *r = 0;
-    p = path;
-    for (;;) {
-	q = strchr (p + 1, PATH_SEP);
-	if (!q) {
-	    q = strchr (p + 1, 0);
-	    if (q == p + 1)
-	        break;
-	}
-	c = *q;
-	*q = 0;
-	if (mc_lstat (path, &mybuf) < 0) {
-	    free (buf);
-	    free (buf2);
-	    *q = c;
-	    return NULL;
-	}
-	if (!S_ISLNK (mybuf.st_mode))
-	    strcpy (r, p + 1);
-	else {
-	    len = mc_readlink (path, buf2, MC_MAXPATHLEN);
-	    if (len < 0) {
-		free (buf);
-		free (buf2);
-		*q = c;
-		return NULL;
-	    }
-	    buf2 [len] = 0;
-	    if (*buf2 == PATH_SEP)
-		strcpy (buf, buf2);
-	    else
-		strcpy (r, buf2);
-	}
-	canonicalize_pathname (buf);
-	r = strchr (buf, 0);
-	if (!*r || *(r - 1) != PATH_SEP) {
-	    *r++ = PATH_SEP;
-	    *r = 0;
-	}
-	*q = c;
-	p = q;
-	if (!c)
-	    break;
-    }
-    if (!*buf)
-	strcpy (buf, PATH_SEP_STR);
-    else if (*(r - 1) == PATH_SEP && r != buf + 1)
-	*(r - 1) = 0;
-    free (buf2);
-    return buf;
-}
-
-/* Finds out a relative path from first to second, i.e. goes as many ..
- * as needed up in first and then goes down using second */
-char *diff_two_paths (char *first, char *second) 
-{
-    char *p, *q, *r, *s, *buf = 0;
-    int i, j, prevlen = -1, currlen;
-    
-    first = resolve_symlinks (first);
-    if (first == NULL)
-        return NULL;
-    for (j = 0; j < 2; j++) {
-	p = first;
-	if (j) {
-	    second = resolve_symlinks (second);
-	    if (second == NULL) {
-		free (first);
-	        return buf;
-	    }
-	}
-	q = second;
-	for (;;) {
-	    r = strchr (p, PATH_SEP);
-	    s = strchr (q, PATH_SEP);
-	    if (!r || !s)
-	      break;
-	    *r = 0; *s = 0;
-	    if (strcmp (p, q)) {
-		*r = PATH_SEP; *s = PATH_SEP;
-		break;
-	    } else {
-		*r = PATH_SEP; *s = PATH_SEP;
-	    }
-	    p = r + 1;
-	    q = s + 1;
-	}
-	p--;
-	for (i = 0; (p = strchr (p + 1, PATH_SEP)) != NULL; i++);
-	currlen = (i + 1) * 3 + strlen (q) + 1;
-	if (j) {
-	    if (currlen < prevlen)
-	        free (buf);
-	    else {
-		free (first);
-		free (second);
-		return buf;
-	    }
-	}
-	p = buf = xmalloc (currlen, "diff 2 paths");
-	prevlen = currlen;
-	for (; i >= 0; i--, p += 3)
-	  strcpy (p, SD(s_11));
-	strcpy (p, q);
-    }
-    free (first);
-    free (second);
-    return buf;
 }
 
 #ifndef HAVE_TRUNCATE

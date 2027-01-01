@@ -124,9 +124,6 @@ STKCONST s_13[] = "Type `exit' to return to the Midnight Commander\n\r\n\r";
 STKCONST s_14[] = "\033=";
 STKCONST s_15[] = " Couldn't stat %s \n %s ";
 STKCONST s_16[] = " link: %s ";
-STKCONST s_17[] = " symlink: %s ";
-STKCONST s_18[] = " edit symlink: %s ";
-STKCONST s_19[] = " relative symlink: %s ";
 STKCONST s_20[] = " Host name ";
 STKCONST s_21[] = " Error while looking up IP address ";
 STKCONST s_22[] = "Show directory sizes";
@@ -248,8 +245,7 @@ static void do_view_cmd (WPanel *panel, int normal)
     panel = get_a_panel (panel);
     
     /* Directories are viewed by changing to them */
-    if (S_ISDIR (selection (panel)->buf.st_mode) ||
-	link_isdir (selection (panel))){
+    if (S_ISDIR (selection (panel)->buf.st_mode)){
 	if (confirm_view_dir && (panel->marked || panel->dirs_marked)){
 	    if (query_dialog (" CD ", "Files tagged, want to cd?",
 			      0, 2, " Yes ", " No ") == 1){
@@ -956,75 +952,34 @@ void view_other_cmd (void)
 }
 
 #ifndef OS2_NT
-static void do_link (int symbolic_link)
+static void do_link (void)
 {
     struct stat s;
     static char *dest, *src;
     int  stat_r;
 
-    if (!symbolic_link){
-	stat_r = mc_stat (selection (cpanel)->fname, &s);
-	if (stat_r != 0){
-	    message (1, SD(s_3), SD(s_15),
-		     selection (cpanel)->fname, unix_error_string (errno));
-	    return;
-	}
-	if (!S_ISREG (s.st_mode))
-	    return;
+    stat_r = mc_stat (selection (cpanel)->fname, &s);
+    if (stat_r != 0){
+	message (1, SD(s_3), SD(s_15),
+		 selection (cpanel)->fname, unix_error_string (errno));
+	return;
     }
-    
-    if (!symbolic_link){
-        src = copy_strings (" Link ", name_trunc (selection (cpanel)->fname, 46), 
-            " to:", NULL);
-	dest = input_expand_dialog (" Link ", src, "");
-	free (src);
-	if (!dest)
-	    return;
-	if (!*dest) {
-	    free (dest);
-	    return;
-	}
-	save_cwds_stat ();
-	if (-1 == mc_link (selection (cpanel)->fname, dest))
-	    message (1, SD(s_3), SD(s_16), unix_error_string (errno));
-    } else {
-#ifdef OLD_SYMLINK_VERSION
-        symlink_dialog (selection (cpanel)->fname, "", &dest, &src);
-#else
-	/* suggest the full path for symlink */
-        static char s[MC_MAXPATHLEN];
-        static char d[MC_MAXPATHLEN];
-	
-        strcpy(s, cpanel->cwd);
-        if ( ! ((s[0] == '/') && (s[1] == 0)))
-            strcat(s, "/");
-        strcat(s, selection (cpanel)->fname);
-	if (get_other_type () == view_listing)
-	    strcpy(d, opanel->cwd);
-	else
-	    strcpy (d,"");
-	
-        if ( ! ((d[0] == '/') && (d[1] == 0)))
-            strcat(d, "/");
-        symlink_dialog (s, d, &dest, &src);
-#endif
-	if (!dest || !*dest) {
-	    if (src)
-	        free (src);
-	    if (dest)
-	        free (dest);
-	    return;
-	}
-	if (src){
-	    if (*src) {
-	        save_cwds_stat ();
-	        if (-1 == mc_symlink (dest, src))
-		    message (1, SD(s_3), SD(s_17),
-			     unix_error_string (errno));
-	    }
-	    free (src);
-	}
+    if (!S_ISREG (s.st_mode))
+	return;
+
+    src = copy_strings (" Link ", name_trunc (selection (cpanel)->fname, 46), 
+	" to:", NULL);
+    dest = input_expand_dialog (" Link ", src, "");
+    free (src);
+    if (!dest)
+	return;
+    if (!*dest) {
+	free (dest);
+	return;
     }
+    save_cwds_stat ();
+    if (-1 == mc_link (selection (cpanel)->fname, dest))
+	message (1, SD(s_3), SD(s_16), unix_error_string (errno));
     free (dest);
     update_panels (UP_OPTIMIZE, UP_KEEPSEL, UP_KEEPSEL);
     repaint_screen ();
@@ -1032,81 +987,9 @@ static void do_link (int symbolic_link)
 
 void link_cmd (void)
 {
-    do_link (0);
+    do_link ();
 }
 
-void symlink_cmd (void)
-{
-    do_link (1);
-}
-
-void edit_symlink_cmd (void)
-{
-    if (S_ISLNK (selection (cpanel)->buf.st_mode)) {
-	static char buffer [MC_MAXPATHLEN];
-	char *p = selection (cpanel)->fname;
-	int i;
-	char *dest, *q = copy_strings (" Symlink ", name_trunc (p, 32), " points to:", NULL);
-	
-	i = readlink (p, buffer, MC_MAXPATHLEN);
-	if (i > 0) {
-	    buffer [i] = 0;
-	    dest = input_expand_dialog (" Edit symlink ", q, buffer);
-	    if (dest) {
-		if (*dest && strcmp (buffer, dest)) {
-		    save_cwds_stat ();
-		    mc_unlink (p);
-		    if (-1 == mc_symlink (dest, p))
-		        message (1, SD(s_3), SD(s_18),
-				 unix_error_string (errno));
-		    update_panels (UP_OPTIMIZE, UP_KEEPSEL, UP_KEEPSEL);
-		    repaint_screen ();
-		}
-		free (dest);
-	    }
-	}
-	free (q);
-    }
-}
-
-void other_symlink_cmd (void)
-{
-    char *dest, *q, *p, *r, *s, *t;
-
-    if (get_other_type () != view_listing)
-        return;
-
-    if (!strcmp (selection (opanel)->fname, SD(s_7)))
-        return;
-    p = concat_dir_and_file (cpanel->cwd, selection (cpanel)->fname);
-    r = concat_dir_and_file (opanel->cwd, selection (cpanel)->fname);
-    
-    q = copy_strings (" Link symbolically ", name_trunc (p, 32), " to:", NULL);
-    dest = input_expand_dialog (" Relative symlink ", q, r);
-    if (dest) {
-	if (*dest) {
-	    t = strrchr (dest, PATH_SEP);
-	    if (t) {
-		t[1] = 0;
-		s = diff_two_paths (dest, p);
-		t[1] = PATH_SEP;
-		if (s) {
-		    save_cwds_stat ();
-		    if (-1 == mc_symlink (dest, s))
-		        message (1, SD(s_3), SD(s_19),
-				 unix_error_string (errno));
-		    update_panels (UP_OPTIMIZE, UP_KEEPSEL, UP_KEEPSEL);
-		    repaint_screen ();
-		    free (s);
-		}
-	    }
-	}
-	free (dest);
-    }
-    free (q);
-    free (p);
-    free (r);
-}
 #endif
 
 void help_cmd (void)

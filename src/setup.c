@@ -174,7 +174,6 @@ static struct {
     { "wrap_mode",  &wrap_mode},
     { "old_esc_mode", &old_esc_mode },
     { "nice_rotating_dash", &nice_rotating_dash },
-    { "cd_symlinks", &cd_symlinks },
     { "show_all_if_ambiguous", &show_all_if_ambiguous },
     { "have_fast_cpu", &have_fast_cpu },
     { "iconify_on_exec", &iconify_on_exec },

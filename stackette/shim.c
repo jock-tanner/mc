@@ -1,4 +1,4 @@
-/* shim.c: what Minix 2 lacks (select on the terminal, gettimeofday, readlink)
+/* shim.c: what Minix 2 lacks (select on the terminal, gettimeofday)
    and the globals that main.c defines, for the standalone mcedit */
 #include <sys/types.h>
 #include <termios.h>
@@ -75,18 +75,6 @@ int gettimeofday (struct timeval *tv, void *tz)
     tv->tv_sec = time (0);
     tv->tv_usec = 0;
     return 0;
-}
-
-int readlink (const char *p, char *b, int n)
-{
-    errno = EINVAL;
-    return -1;
-}
-
-int symlink (const char *a, const char *b)
-{
-    errno = EPERM;
-    return -1;
 }
 
 #include <stdio.h>

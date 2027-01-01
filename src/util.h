@@ -37,8 +37,6 @@ char *strip_ctrl_codes (char *s);
 char *convert_controls (char *s);
 void wipe_password (char *passwd);
 char *reverse_string (char *string);
-char *resolve_symlinks (char *path);
-char *diff_two_paths (char *first, char *second);
 int  set_nonblocking (int fd);
 
 #ifndef HAVE_STRCASECMP

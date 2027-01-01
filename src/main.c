@@ -184,9 +184,6 @@ volatile int quit = 0;
 /* Set if you want the possible completions dialog for the first time */
 int show_all_if_ambiguous = 0;
 
-/* Set when cd symlink following is desirable (bash mode) */
-int cd_symlinks = 1;
-
 /* If set then dialogs just clean the screen when refreshing, else */
 /* they do a complete refresh, refreshing all the parts of the program */
 int fast_refresh = 0;
@@ -1125,8 +1122,7 @@ int maybe_cd (int char_code, int move_up_dir)
 		do_cd ("..", cd_exact);
 		return 1;
 	    }
-	    if (S_ISDIR (selection (cpanel)->buf.st_mode)
-		|| link_isdir (selection (cpanel))){
+	    if (S_ISDIR (selection (cpanel)->buf.st_mode)){
 		do_cd (selection (cpanel)->fname, cd_exact);
 		return 1;
 	    }
@@ -1416,8 +1412,6 @@ static menu_entry FileMenu [] = {
     { ' ', "Chmod           C-x c",  'C',      chmod_cmd },
 #ifndef OS2_NT
     { ' ', "Link            C-x l",  'L',      link_cmd },
-    { ' ', "SymLink         C-x s",  'S',      symlink_cmd },
-    { ' ', "edit sYmlink  C-x C-s",  'Y',      edit_symlink_cmd },
     { ' ', "chOwn           C-x o",  'O',      chown_cmd },
     { ' ', "Advanced chown       ",  'A',      chown_advanced_cmd },
 #endif
@@ -1699,36 +1693,6 @@ static void copy_other_pathname (void)
         stuff (input_w (cmdline), PATH_SEP_STR, 0);
 }
 
-static void copy_readlink (WPanel *panel)
-{
-    if (!command_prompt)
-	return;
-    if (S_ISLNK (selection (panel)->buf.st_mode)) {
-	static char buffer [MC_MAXPATHLEN];
-	char *p = concat_dir_and_file (panel->cwd, selection (panel)->fname);
-	int i;
-	
-	i = readlink (p, buffer, MC_MAXPATHLEN);
-	free (p);
-	if (i > 0) {
-	    buffer [i] = 0;
-	    stuff (input_w (cmdline), buffer, 0);
-	}
-    }
-}
-
-static void copy_current_readlink (void)
-{
-    copy_readlink (cpanel);
-}
-
-static void copy_other_readlink (void)
-{
-    if (get_other_type () != view_listing)
-	return;
-    copy_readlink (opanel);
-}
-
 /* Inserts the selected file name into the input line */
 /* Exported so that the command modules uses it */
 void copy_prog_name (void)
@@ -1839,11 +1803,6 @@ static key_map ctl_x_map [] = {
 #ifndef OS2_NT
     { 'o',          chown_cmd },
     { 'l',          link_cmd },
-    { XCTRL('l'),   other_symlink_cmd },
-    { 's',          symlink_cmd },
-    { XCTRL('s'),   edit_symlink_cmd },
-    { 'r',          copy_current_readlink },
-    { XCTRL('r'),   copy_other_readlink },
 #endif
     { 'i',          info_cmd_no_menu },
     { 'q',          quick_cmd_no_menu },

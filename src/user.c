@@ -307,9 +307,6 @@ static int test_type (WPanel *panel, char *arg)
 	case 'd':	/* Directory */
 	    result |= S_ISDIR (st_mode);
 	    break;
-	case 'l':	/* Link */
-	    result |= S_ISLNK (st_mode);
-	    break;
 	case 'c':	/* Character special */
 	    result |= S_ISCHR (st_mode);
 	    break;

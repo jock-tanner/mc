@@ -10,5 +10,4 @@ void configure_vfs ();
 #endif
 void jobs_cmd ();
 char *cd_dialog (void);
-void symlink_dialog (char *existing, char *new, char **ret_existing, char **ret_new);
 #endif

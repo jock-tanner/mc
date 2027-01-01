@@ -656,46 +656,6 @@ char *cd_dialog (void)
 	return 0;
 }
 
-void symlink_dialog (char *existing, char *new, char **ret_existing, 
-    char **ret_new)
-{
-    QuickDialog Quick_input;
-    QuickWidget quick_widgets [] = {
-#ifdef HAVE_TK
-#define INPUT_INDEX 2
-    { quick_button, 0, 1, 0, 1, "Cancel", 'c', 0, B_CANCEL, 0, 0,
-	  XV_WLAY_DONTCARE, "cancel" },
-    { quick_button, 0, 1, 0, 1, "Ok", 'o', 0, B_ENTER, 0, 0,
-	  XV_WLAY_DONTCARE, "ok" },
-#else
-#define INPUT_INDEX 0
-#endif
-    { quick_input,  4, 80, 5, 8, 0, 0, 58, 0, 0, 0, XV_WLAY_BELOWCLOSE, "input-1" },
-    { quick_label,  4, 80, 4, 8, 0, 0, 0, 0, 0, 0, XV_WLAY_BELOWOF, "label-1" },
-    { quick_input,  4, 80, 3, 8, 0, 0, 58, 0, 0, 0, XV_WLAY_BELOWCLOSE, "input-2" },
-    { quick_label,  4, 80, 2, 8, 0, 0, 0, 0, 0, 0, XV_WLAY_DONTCARE, "label-2" },
-    { 0 } };
-    
-    Quick_input.xlen  = 64;
-    Quick_input.ylen  = 8;
-    Quick_input.title = "Symbolic link";
-    Quick_input.help  = "[File Menu]";
-    Quick_input.class = "quick_symlink";
-    quick_widgets [INPUT_INDEX].text = new;
-    quick_widgets [INPUT_INDEX+1].text = "Symbolic link filename:";
-    quick_widgets [INPUT_INDEX+2].text = existing;
-    quick_widgets [INPUT_INDEX+3].text = "Existing filename (filename symlink will point to):";
-    Quick_input.xpos = -1;
-    quick_widgets [INPUT_INDEX].str_result = ret_new;
-    quick_widgets [INPUT_INDEX+2].str_result = ret_existing;
-    
-    Quick_input.widgets = quick_widgets;
-    if (quick_dialog (&Quick_input) == B_CANCEL){
-        *ret_new = NULL;
-        *ret_existing = NULL;
-    }
-}
-
 #ifdef WITH_BACKGROUND
 #define B_STOP   B_USER+1
 #define B_RESUME B_USER+2

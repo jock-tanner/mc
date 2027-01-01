@@ -729,8 +729,6 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
 	*filename = strdup (file_tmp);
     if (return_value == B_PANELIZE && *filename){
 	int status;
-	static int link_to_dir;
-	static int stalled_link;
 	int next_free = 0;
 	int i;
 	static struct stat buf;
@@ -755,8 +753,7 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
 		name = get_full_name (dir + 2, filename);
 	    else
 		name = get_full_name (dir, filename);
-	    status = handle_path (list, name, &buf, next_free, &link_to_dir,
-	        &stalled_link);
+	    status = handle_path (list, name, &buf, next_free);
 	    if (status == 0) {
 		free (name);
 		continue;
@@ -780,8 +777,6 @@ find_file (char *start_dir, char *pattern, char *content, char **dirname,  char 
 	    list->list [next_free].fname = name;
 	    list->list [next_free].cache = NULL;
 	    file_mark (cpanel, next_free, 0);
-	    list->list [next_free].f.link_to_dir = link_to_dir;
-	    list->list [next_free].f.stalled_link = stalled_link;
 	    FE_STAT (list->list [next_free].buf, buf);
 	    next_free++;
            if (!(next_free & 15))
